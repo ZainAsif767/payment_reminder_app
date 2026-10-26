@@ -1,14 +1,16 @@
 /* eslint-disable no-undef */
-const functions = require("firebase-functions");
-const admin = require("firebase-admin");
+import * as functions from "firebase-functions/v1";
+import { initializeApp } from "firebase-admin/app";
+import { getFirestore, Timestamp } from "firebase-admin/firestore";
+import { getMessaging } from "firebase-admin/messaging";
 
-admin.initializeApp();
+initializeApp();
 
-exports.sendPaymentReminder = functions.pubsub
+export const sendPaymentReminder = functions.pubsub
     //The below statement runs a cron job scheduled for  everyday
     .schedule('every 24 hours').onRun(async () => {
-        const database = admin.firestore();
-        const now = admin.firestore.Timestamp.now();
+        const database = getFirestore();
+        const now = Timestamp.now();
         const unpaidPaymentsQuery = database.collection('payments')
             .where('paymentStatus', '==', false)
             .where('dueDate', '<=', now);
@@ -36,7 +38,7 @@ exports.sendPaymentReminder = functions.pubsub
                 };
 
                 try {
-                    await admin.messaging().send(message);
+                    await getMessaging().send(message);
                     console.log('Notification sent to user:', userId);
                 } catch (error) {
                     console.error('Error sending notification:', error);
