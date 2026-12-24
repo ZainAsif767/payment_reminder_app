@@ -1,0 +1,83 @@
+import { after, beforeEach, test } from 'node:test'
+import { readFileSync } from 'node:fs'
+import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing'
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  deleteDoc,
+  setDoc,
+  updateDoc,
+  serverTimestamp,
+  setLogLevel,
+} from 'firebase/firestore'
+
+setLogLevel('silent')
+const env = await initializeTestEnvironment({
+  projectId: 'demo-duewise',
+  firestore: { rules: readFileSync('firestore.rules', 'utf8') },
+})
+after(() => env.cleanup())
+beforeEach(() => env.clearFirestore())
+
+const owner = env.authenticatedContext('alice').firestore()
+const other = env.authenticatedContext('bob').firestore()
+const guest = env.unauthenticatedContext().firestore()
+const payments = 'accounts/alice/payments'
+const path = payments + '/one'
+const payment = {
+  title: 'Rent',
+  description: '',
+  paid: false,
+  dueDate: new Date('2027-02-01'),
+  amount: null,
+  currency: 'USD',
+}
+const optIn = { token: 'a'.repeat(100), updatedAt: serverTimestamp(), zone: 'UTC' }
+
+test('owner can manage payments and their reminder subscription', async () => {
+  await assertSucceeds(setDoc(doc(owner, path), payment))
+  await assertSucceeds(getDocs(collection(owner, payments)))
+  await assertSucceeds(updateDoc(doc(owner, path), { paid: true, amount: 10 }))
+  await assertSucceeds(deleteDoc(doc(owner, path)))
+  const reminder = doc(owner, 'reminders/alice')
+  await assertSucceeds(setDoc(reminder, optIn))
+  await assertSucceeds(getDoc(reminder))
+  await assertSucceeds(deleteDoc(reminder))
+})
+
+test('other users and guests cannot access payment or token data', async () => {
+  await setDoc(doc(owner, path), payment)
+  await setDoc(doc(owner, 'reminders/alice'), optIn)
+  for (const client of [guest, other]) {
+    for (const id of [path, 'reminders/alice']) {
+      await assertFails(getDoc(doc(client, id)))
+      await assertFails(deleteDoc(doc(client, id)))
+    }
+    await assertFails(getDocs(collection(client, payments)))
+    await assertFails(setDoc(doc(client, payments + '/two'), payment))
+    await assertFails(updateDoc(doc(client, path), { paid: true }))
+    await assertFails(setDoc(doc(client, 'reminders/alice'), optIn))
+  }
+})
+
+test('reject invalid fields, token listing and legacy collection access', async () => {
+  for (const data of [
+    { title: ' ' },
+    { paid: 1 },
+    { user: 'bob' },
+    { amount: -1 },
+    { amount: 1.1 },
+    { description: 'x'.repeat(1001) },
+    { dueDate: null },
+    { dueDate: new Date('2026-10-10T13:00Z') },
+  ]) {
+    await assertFails(setDoc(doc(owner, path), { ...payment, ...data }))
+  }
+  await assertFails(setDoc(doc(owner, 'reminders/alice'), { ...optIn, admin: true }))
+  for (const name of ['reminders', 'payment', 'users', 'payments']) {
+    await assertFails(getDocs(collection(owner, name)))
+    await assertFails(setDoc(doc(owner, name + '/one'), payment))
+  }
+})

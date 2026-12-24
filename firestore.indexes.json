@@ -1,4 +1,11 @@
 {
-  "indexes": [],
+  "indexes": [{
+    "collectionGroup": "payments",
+    "queryScope": "COLLECTION",
+    "fields": [
+      { "fieldPath": "paid", "order": "ASCENDING" },
+      { "fieldPath": "dueDate", "order": "ASCENDING" }
+    ]
+  }],
   "fieldOverrides": []
 }

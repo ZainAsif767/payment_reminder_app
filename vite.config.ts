@@ -1,10 +1,18 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import dotenv from 'dotenv';
 
-dotenv.config();
-
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        onlyExplicitManualChunks: true,
+        // Keep the database transport cacheable across UI releases.
+        manualChunks(id) {
+          if (id.includes('/node_modules/@firebase/webchannel-wrapper/')) return 'webchannel'
+          if (id.includes('/node_modules/@firebase/firestore/')) return 'firestore'
+        },
+      },
+    },
+  },
 })

@@ -1,26 +1,41 @@
-import { Navigate, Route, Routes } from "react-router-dom";
-import "./App.css";
-import SignUp from "./components/ui/signup";
-import SignInSide from "./components/ui/signin";
-import Dashboard from "./components/ui/Dashboard";
-import ForgotPassword from "./components/ui/ForgotPassword";
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { onAuthStateChanged, type User } from 'firebase/auth'
+import { backend } from './firebase/firebase'
+import AuthPage from './components/ui/AuthPage'
+import './App.css'
 
-function App() {
+const Dashboard = lazy(() => import('./components/ui/Dashboard'))
+const loading = (
+  <main className="loading" role="status">
+    Opening Duewise…
+  </main>
+)
+
+export default function App() {
+  const [user, setUser] = useState<User | null | undefined>(backend ? undefined : null)
+  useEffect(() => {
+    // Remove the duplicate token saved by previous releases.
+    try {
+      localStorage.removeItem('firebaseMessagingToken')
+    } catch {
+      /* Storage may be disabled. */
+    }
+    if (backend) return onAuthStateChanged(backend.auth, setUser, () => setUser(null))
+  }, [])
+
+  if (user === undefined) return loading
+  const home = <Navigate replace to={user ? '/dashboard' : '/signin'} />
   return (
-    <div className="app">
-      <main className="#">
-        <div className="#">
-          <Routes>
-            <Route path="/" element={<Navigate to="/signin" />} />
-            <Route path="/signin" element={<SignInSide />} />
-            <Route path="/signup" element={<SignUp />} />
-            <Route path="/resetpassword" element={<ForgotPassword />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-          </Routes>
-        </div>
-      </main>
-    </div>
-  );
+    <Suspense fallback={loading}>
+      <Routes>
+        <Route path="/signin" element={user ? home : <AuthPage key="signin" mode="signin" />} />
+        <Route path="/signup" element={user ? home : <AuthPage key="signup" mode="signup" />} />
+        <Route path="/resetpassword" element={user ? home : <AuthPage key="reset" mode="reset" />} />
+        <Route path="/dashboard" element={user ? <Dashboard key={user.uid} user={user} /> : home} />
+        <Route path="/demo" element={user ? home : <Dashboard key="demo" user={null} />} />
+        <Route path="*" element={home} />
+      </Routes>
+    </Suspense>
+  )
 }
-
-export default App;

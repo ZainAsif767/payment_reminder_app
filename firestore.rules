@@ -2,8 +2,36 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write;
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
     }
+
+    function validPayment(p) {
+      return p.keys().hasOnly(['title', 'description', 'dueDate', 'paid', 'amount', 'currency'])
+        && p.title is string && p.title.size() <= 120 && p.title.matches('.*\\S.*')
+        && p.description is string && p.description.size() <= 1000
+        && p.dueDate is timestamp && p.dueDate == p.dueDate.date()
+        && p.dueDate >= timestamp.date(1900, 1, 1) && p.dueDate <= timestamp.date(9999, 12, 31)
+        && p.paid is bool
+        && (p.amount == null || (p.amount is int && p.amount > 0 && p.amount <= 99999999999))
+        && p.currency in ['USD', 'EUR', 'GBP', 'PKR', 'INR', 'CAD', 'AUD'];
+    }
+
+    // A single opt-in per account. The scheduler uses the Admin SDK.
+    match /reminders/{uid} {
+      allow get, delete: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['token', 'zone', 'updatedAt'])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() >= 20 && request.resource.data.token.size() <= 4096
+        && request.resource.data.zone is string && request.resource.data.zone.size() <= 80
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /accounts/{uid}/payments/{id} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && validPayment(request.resource.data);
+    }
+    // Everything else, including the old public collections, is denied.
   }
 }

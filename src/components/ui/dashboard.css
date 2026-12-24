@@ -1,0 +1,129 @@
+.dashboard { min-height: 100svh; background: #f7f9f6; color: #183b2f }
+.wrap { width: min(1192px, 92%); margin: auto }
+.bar { background: #fff; border-bottom: 1px solid #e1e7e2 }
+.bar .wrap, .dashboard :where(header:not(.bar)), .dashboard footer, .actions, .tick, .notice { display: flex; align-items: center }
+.bar .wrap { min-height: 82px; gap: 16px }
+.bar .brand { font-size: 26px }
+.bar .brand img { width: 37px; height: 37px }
+.demo, .date-chip { font-size: 13px; background: var(--mist); color: var(--green); font-weight: 650; border-radius: 20px; padding: 5px 12px }
+.bar .icon { margin-left: auto }
+.exit { font-size: 14px; padding: 6px 0 6px 24px; border-left: 1px solid var(--line) }
+.exit svg { width: 18px }
+.overview { justify-content: space-between; gap: 16px; margin: 48px 0 32px }
+.overview > div { min-width: 0; overflow-wrap: anywhere }
+.overview .primary { flex-shrink: 0 }
+.overview h1 { font: 510 54px/1 var(--serif); letter-spacing: -.045em }
+.overview p { color: var(--muted); font-size: 15px; margin-top: 4px }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 29vw, 370px); gap: 28px; align-items: start; padding-bottom: 60px }
+.ledger, .calendar { background: white; border: 1px solid #e1e7e2; box-shadow: 0 3px 12px #19362305; border-radius: 22px; min-width: 0 }
+.dashboard h2 { font-size: 22px; font-weight: 660; letter-spacing: -.04em; margin-right: auto }
+.ledger header { justify-content: space-between; gap: 10px; padding: 24px 28px 14px }
+.ledger .field { margin: 0; width: min(50%, 218px); min-height: 40px; box-shadow: none; font-size: 14px; gap: 8px; padding: 0 12px }
+.ledger input { min-height: 38px }
+.ledger svg { width: 17px; height: 17px }
+.filters { display: flex; gap: 24px; padding-inline: 28px; border-bottom: 1px solid #e5ebe7 }
+.filters button { position: relative; color: var(--muted); font-size: 14px; padding: 14px 0; gap: 7px; white-space: nowrap }
+.filters span { display: block; min-width: 21px; background: #f1f4f1; border-radius: 6px; padding: 2px 5px; font-size: 12px }
+.filters button[aria-pressed=true], .filters button:hover { color: var(--green) }
+.filters button[aria-pressed=true]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; border-radius: 4px; background: var(--green) }
+.filters button[aria-pressed=true] span { background: #d9efe3 }
+.date-chip { margin: 15px 24px 0 }
+.ledger ul { margin: 0; padding: 0 28px }
+.ledger li { display: grid; grid-template-columns: 25px minmax(0, 1fr) auto 96px 72px; gap: 15px; align-items: center; padding-block: 19px }
+.ledger li + li { border-top: 1px solid #edf0ed }
+.check { position: relative; width: 23px; height: 23px; border-radius: 50%; border: 1.6px solid #bac6bf; color: transparent }
+.check::before { content: ''; position: absolute; inset: -9px }
+.check:hover { color: var(--green); border-color: var(--green) }
+.check[aria-checked=true] { background: var(--green); color: white; border-color: transparent }
+.check[aria-checked=true] + .summary strong { color: var(--muted); text-decoration: line-through }
+.summary { display: grid; justify-content: stretch; text-align: left; gap: 3px }
+.summary strong, .summary span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.summary strong { font-weight: 630; font-size: 16px; letter-spacing: -.025em }
+.summary span { color: var(--muted); font-size: 13px; font-weight: 430 }
+.amount { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 15px }
+.status { justify-self: center; font-weight: 620; font-size: 12px; padding: 5px 10px; border-radius: 20px; background: #edf4fa; color: #315a7f }
+.status[data-state="Paid"] { background: var(--mist); color: var(--green) }
+.status[data-state="Due today"] { background: #fff2d9; color: #885210 }
+.status[data-state="Overdue"] { background: #ffece5; color: #a23a19 }
+.actions .icon { width: 36px }
+.actions .icon:last-child:hover { background: #fff0e9; color: #ac321c }
+.calendar { overflow: hidden }
+.calendar > img { display: block; width: 100%; aspect-ratio: 2.4; object-fit: cover }
+.calendar-body { padding: 18px 22px 14px }
+.calendar h2 { font-size: 19px }
+.days { display: grid; grid-template-columns: repeat(7,1fr); justify-items: center; row-gap: 2px; padding: 12px 0 15px }
+.days span { font-size: 12px; color: var(--muted); padding-bottom: 8px }
+.days button { position: relative; width: 36px; height: 36px; border-radius: 50%; font-size: 14px; font-weight: 520 }
+.days button:hover, .days button[aria-current] { background: var(--mist); color: var(--green); font-weight: 750 }
+.days button[aria-pressed=true] { background: var(--green); color: white }
+.marked::after, .calendar footer span::before { content: ''; width: 5px; height: 5px; background: #eb7432; border-radius: 50% }
+.marked::after { position: absolute; bottom: 2px }
+.calendar footer { justify-content: space-between; border-top: 1px solid #edf0ed; padding-top: 12px; font-size: 13px }
+.calendar footer button { padding: 6px 12px; color: var(--green) }
+.calendar footer span { display: flex; align-items: center; gap: 7px; color: var(--muted) }
+.empty { display: grid; text-align: center; justify-items: center; gap: 12px; padding: 70px 16px }
+.empty svg { width: 38px; height: 38px; color: #66957c }
+.empty h2 { margin: 0 }
+.empty button { font-size: 14px; color: var(--green); text-decoration: underline; text-underline-offset: 3px }
+body:has(dialog[open]) { overflow: hidden }
+dialog { border: 0; border-radius: 22px; padding: 28px; width: min(450px, 93%); max-width: none; color: var(--ink); box-shadow: 0 24px 100px #0a211533; animation: reveal .2s }
+dialog::backdrop { background: #102e2470; backdrop-filter: blur(4px) }
+dialog header { margin-bottom: 22px }
+dialog h2 { font-size: 24px }
+dialog form { display: grid; gap: 17px }
+dialog p { margin-bottom: 16px; overflow-wrap: anywhere }
+dialog footer { gap: 10px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap }
+dialog .field, dialog select { min-height: 46px; margin-top: 5px }
+dialog textarea { width: 100%; padding-block: 10px; resize: vertical }
+dialog label span:not(.field) { color: var(--muted); font-weight: 420 }
+.money { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 14px }
+.tick { gap: 10px }
+.tick input { accent-color: var(--green); width: 18px; height: 18px; margin: 0 }
+.notice { position: fixed; inset: auto 0 30px; margin: auto; width: fit-content; background: #123a2c; border-radius: 14px; color: white; padding: 14px 22px; gap: 10px; box-shadow: 0 7px 20px #123a2c22; animation: reveal .2s }
+@media (max-width: 1100px) {
+  .workspace { gap: 18px }
+  .ledger li { gap: 9px }
+  .ledger ul, .ledger header, .filters { padding-inline: 18px }
+  .filters { gap: 16px }
+}
+@media (max-width: 960px) {
+  .workspace { grid-template-columns: minmax(0,1fr) }
+  .calendar { width: min(100%, 440px); justify-self: center }
+  .wrap { max-width: 760px }
+  .overview { margin: 32px 0 24px }
+}
+@media (max-width: 620px) {
+  .bar .wrap { gap: 7px; min-height: 65px }
+  .bar .brand { font-size: 21px; gap: 5px }
+  .bar .brand img { width: 31px; height: 31px }
+  .demo { font-size: 11px; padding: 4px 8px }
+  .exit { font-size: 13px; padding-left: 12px; gap: 6px }
+  .exit svg { display: none }
+  .dashboard header.overview { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 27px 2px 20px }
+  .overview > div { display: contents }
+  .overview p { grid-column: 1/-1; grid-row: 2; font-size: 13px; margin: 0 }
+  .overview h1 { font-size: 36px }
+  .overview .primary { font-size: 13px; gap: 5px; padding: 0 12px; min-height: 41px }
+  .dashboard h2 { font-size: 18px }
+  .ledger header { padding: 15px 14px 4px; flex-wrap: wrap }
+  .ledger .field { font-size: 13px; width: 52%; min-width: 147px; padding: 0 8px; gap: 6px }
+  .ledger ul, .filters { padding-inline: 14px }
+  .filters { justify-content: space-between; gap: 5px }
+  .filters button { font-size: 12px; gap: 3px }
+  .filters span { font-size: 11px; min-width: 14px; padding: 1px 3px }
+  .ledger li { grid-template-columns: 24px minmax(0,1fr) auto; grid-template-rows: auto auto; gap: 3px 9px; padding: 13px 0 6px }
+  .summary strong { font-size: 15px }
+  .summary span { font-size: 12px }
+  .status { grid-column: 2; grid-row: 2; justify-self: start; font-size: 11px; padding: 3px 8px }
+  .actions { grid-row: 2; grid-column: 3; justify-self: end }
+  .amount { font-size: 14px; max-width: 116px; overflow-wrap: anywhere }
+  .actions .icon { height: 36px }
+  dialog { padding: 20px }
+  .money { gap: 8px }
+}
+@media (max-width: 365px) {
+  .filters span { display: none }
+  .overview .primary { font-size: 12px }
+  .overview h1 { font-size: 31px }
+  .calendar-body { padding-inline: 12px }
+}
