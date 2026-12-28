@@ -144,3 +144,22 @@ summary { cursor:pointer; padding:14px 0; font-weight:600 }
 .by-date .agenda { grid-row:1; grid-column:1 }
 .by-date { grid-template-columns:minmax(310px,370px) minmax(0,1fr) }
 @media(max-width:960px) { .by-date { grid-template-columns:1fr } .views { justify-content:space-between; gap:8px } }
+.bar { padding-top:var(--safe-area-inset-top,env(safe-area-inset-top)) }
+.views svg { width:18px }
+.views button { gap:7px }
+dialog { max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overscroll-behavior:contain }
+@media(max-width:700px) {
+ .dashboard { padding-bottom:calc(70px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom))) }
+ .views { position:fixed; z-index:3; inset:auto 0 0; margin:0; padding:5px 3% calc(4px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom))); background:#fffe; backdrop-filter:blur(18px); border-top:1px solid var(--line); box-shadow:0 -6px 22px #123c2208 }
+ .views button { flex:1; flex-direction:column; gap:4px; font-size:12px; padding:8px 0; border:0; border-radius:14px }
+ .views [aria-current] { background:var(--mist) }
+ .views svg { width:21px; height:21px }
+ .notice { z-index:4; bottom:calc(85px + env(safe-area-inset-bottom)); max-width:90% }
+ .dashboard .icon { min-width:40px; min-height:42px }
+ .dashboard input,.dashboard select,.dashboard textarea { font-size:16px }
+ .ledger .field input { font-size:14px }
+ .dashboard .agenda { grid-row:auto }
+ .dashboard .by-date .agenda { grid-row:1 }
+ .by-date .decisions { order:1 }
+ .dashboard .overview h1 { font-size:clamp(25px,7.4vw,36px) }
+}

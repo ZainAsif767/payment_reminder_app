@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Duewise</string>
+    <string name="title_activity_main">Duewise</string>
+    <string name="package_name">com.zainasif.duewise</string>
+    <string name="custom_url_scheme">com.zainasif.duewise</string>
+</resources>

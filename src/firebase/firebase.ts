@@ -10,6 +10,7 @@ const config = {
 }
 
 function connect() {
+  if (import.meta.env.MODE === 'demo') return null
   if (!config.apiKey || !config.authDomain || !config.projectId || !config.appId) return null
   const app = initializeApp(config)
   const auth = getAuth(app)

@@ -2,7 +2,21 @@ import { useInvitations } from '../../invitations'
 import { useEffect, useState } from 'react'
 import { signOut, type User } from 'firebase/auth'
 import { useNavigate } from 'react-router-dom'
-import { Bell, Check, CircleCheck, LogOut, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
+import {
+  Wallet,
+  CalendarDays,
+  Users,
+  NotebookTabs,
+  Bell,
+  Check,
+  CircleCheck,
+  LogOut,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { backend } from '../../firebase/firebase'
 import { removeBrowserToken } from '../../firebase/reminders'
 import { dayKey, labelDate, status, usePayments, type Payment } from '../../payments'
@@ -159,6 +173,15 @@ export default function Dashboard({ user }: { user: User | null }) {
                 window.scrollTo(0, 0)
               }}
             >
+              {key === 'Plan' ? (
+                <Wallet />
+              ) : key === 'People' ? (
+                <Users />
+              ) : key === 'Calendar' ? (
+                <CalendarDays />
+              ) : (
+                <NotebookTabs />
+              )}
               {key}
             </button>
           ))}
