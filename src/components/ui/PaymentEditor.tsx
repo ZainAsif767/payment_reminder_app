@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { currencies, type Details, type Payment } from '../../payments'
 import { safeLink, offset, type Repeat, type Cadence } from '../../schedule'
+import { minor } from '../../money'
 import Dialog from './Dialog'
 
 export default function PaymentEditor({
@@ -8,7 +9,9 @@ export default function PaymentEditor({
   close,
   save,
   date,
+  incoming = false,
 }: {
+  incoming?: boolean
   item?: Payment
   close: () => void
   save: (details: Details, item?: Payment, repeat?: Repeat, draft?: string) => Promise<void>
@@ -27,16 +30,19 @@ export default function PaymentEditor({
     const value = fields.get('amount')
     const link = String(fields.get('manage') ?? '').trim()
     if (link && !safeLink(link)) return setError('Use an HTTPS link without login details.')
+    const person = String(fields.get('person') ?? '').trim()
+    if (incoming && !person) return setError('Enter a name.')
     setBusy(true)
     try {
       await save(
         {
+          ...(incoming ? { person, received: 0 } : {}),
           ...(renew ? { lead: Number(fields.get('lead')), ...(link ? { manage: link } : {}) } : {}),
           title,
           description: String(fields.get('notes')).trim(),
           dueDate: String(fields.get('date')),
           paid: fields.has('paid'),
-          amount: value ? Math.round(Number(value) * 100) : null,
+          amount: value ? minor(String(value)) : null,
           currency: String(fields.get('currency')),
         },
         item,
@@ -50,8 +56,20 @@ export default function PaymentEditor({
   }
 
   return (
-    <Dialog title={item ? 'Edit payment' : 'Add payment'} close={close} busy={busy}>
+    <Dialog
+      title={incoming ? 'Money owed to you' : item ? 'Edit payment' : 'Add payment'}
+      close={close}
+      busy={busy}
+    >
       <form onSubmit={submit}>
+        {incoming && (
+          <label>
+            Who owes you?
+            <span className="field">
+              <input name="person" maxLength={80} required placeholder="Client or friend" />
+            </span>
+          </label>
+        )}
         <label>
           Payment name
           <span className="field">
@@ -77,44 +95,46 @@ export default function PaymentEditor({
             />
           </span>
         </label>
-        {!item ? (
-          <div className="money">
-            <label>
-              Repeat
-              <select value={cadence} onChange={(e) => setCadence(e.target.value)}>
-                <option value="">Once</option>
-                {['weekly', 'monthly', 'yearly'].map((c) => (
-                  <option key={c} value={c}>
-                    {c[0].toUpperCase() + c.slice(1)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {cadence && (
+        {!incoming &&
+          (!item ? (
+            <div className="money">
               <label>
-                Total payments
-                <span className="field">
-                  <input
-                    type="number"
-                    name="count"
-                    min={2}
-                    max={52}
-                    required
-                    defaultValue={cadence === 'yearly' ? 2 : 12}
-                  />
-                </span>
+                Repeat
+                <select value={cadence} onChange={(e) => setCadence(e.target.value)}>
+                  <option value="">Once</option>
+                  {['weekly', 'monthly', 'yearly'].map((c) => (
+                    <option key={c} value={c}>
+                      {c[0].toUpperCase() + c.slice(1)}
+                    </option>
+                  ))}
+                </select>
               </label>
-            )}
-          </div>
-        ) : (
-          item.series && <small>Editing this {item.cadence} occurrence only.</small>
-        )}
+              {cadence && (
+                <label>
+                  Total payments
+                  <span className="field">
+                    <input
+                      type="number"
+                      name="count"
+                      min={2}
+                      max={52}
+                      required
+                      defaultValue={cadence === 'yearly' ? 2 : 12}
+                    />
+                  </span>
+                </label>
+              )}
+            </div>
+          ) : (
+            item.series && <small>Editing this {item.cadence} occurrence only.</small>
+          ))}
         <div className="money">
           <label>
-            Amount <span>(optional)</span>
+            Amount {!incoming && <span>(optional)</span>}
             <span className="field">
               <input
                 name="amount"
+                required={incoming}
                 type="number"
                 inputMode="decimal"
                 step="0.01"
@@ -134,10 +154,12 @@ export default function PaymentEditor({
             </select>
           </label>
         </div>
-        <label className="tick">
-          <input type="checkbox" checked={renew} onChange={(e) => setRenew(e.target.checked)} />
-          Remind me before renewal
-        </label>
+        {!incoming && (
+          <label className="tick">
+            <input type="checkbox" checked={renew} onChange={(e) => setRenew(e.target.checked)} />
+            Remind me before renewal
+          </label>
+        )}
         {renew && (
           <>
             <label>
@@ -187,10 +209,12 @@ export default function PaymentEditor({
             maxLength={1000}
           />
         </label>
-        <label className="tick">
-          <input type="checkbox" name="paid" defaultChecked={item?.paid} /> Already paid{' '}
-          {cadence && '(first payment only)'}
-        </label>
+        {!incoming && (
+          <label className="tick">
+            <input type="checkbox" name="paid" defaultChecked={item?.paid} /> Already paid{' '}
+            {cadence && '(first payment only)'}
+          </label>
+        )}
         {error && (
           <p className="error" role="alert">
             {error}
@@ -201,7 +225,7 @@ export default function PaymentEditor({
             Cancel
           </button>
           <button className="primary" disabled={busy}>
-            {busy ? 'Saving…' : item ? 'Save changes' : 'Add payment'}
+            {busy ? 'Saving…' : incoming ? 'Save promise' : item ? 'Save changes' : 'Add payment'}
           </button>
         </footer>
       </form>

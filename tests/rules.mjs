@@ -87,3 +87,11 @@ test('a recurrence requires a bounded identifier and known cadence', async () =>
   await assertFails(updateDoc(ref, { cadence: 'invalid' }))
   await assertFails(updateDoc(ref, { series: '../escape' }))
 })
+test('promises require internally consistent minor units', async () => {
+  const ref = doc(owner, path)
+  await assertSucceeds(setDoc(ref, { ...payment, amount: 100, person: 'Ali', received: 1 }))
+  await assertFails(updateDoc(ref, { paid: true }))
+  await assertFails(updateDoc(ref, { received: 101 }))
+  await assertFails(updateDoc(ref, { received: -1 }))
+  await assertSucceeds(updateDoc(ref, { received: 100, paid: true }))
+})
