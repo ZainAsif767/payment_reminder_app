@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { onAuthStateChanged, type User } from 'firebase/auth'
+import { clearWidget } from './widget'
 import { clearAlerts } from './localAlerts'
 import { backend } from './firebase/firebase'
 import AuthPage from './components/ui/AuthPage'
@@ -34,7 +35,10 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (user === null) void clearAlerts().catch(() => undefined)
+    if (user === null) {
+      clearWidget()
+      void clearAlerts().catch(() => undefined)
+    }
   }, [user])
   if (user === undefined) return loading
   const home = (

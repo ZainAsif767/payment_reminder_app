@@ -1,5 +1,6 @@
 import { useInvitations } from '../../invitations'
-import { useEffect, useState } from 'react'
+import { useWidget } from '../../widget'
+import { useCallback, useEffect, useState } from 'react'
 import { signOut, type User } from 'firebase/auth'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -50,13 +51,14 @@ export default function Dashboard({ user }: { user: User | null }) {
   const [modal, setModal] = useState<Modal>()
   const [view, setView] = useState<'Today' | 'Plan' | 'People' | 'Calendar'>('Today')
   const people = view === 'People'
-  function edit(item: Payment) {
+  const edit = useCallback((item: Payment) => {
     setModal({ type: item.person ? 'receipt' : 'editor', item })
-  }
+  }, [])
   const [date, setDate] = useState('')
   const [filter, setFilter] = useState<Filter>('All')
   const [search, setSearch] = useState('')
   const [today, setToday] = useState(dayKey)
+  useWidget(items, today, edit)
   useAlerts(user?.uid, items, today)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -400,7 +402,7 @@ export default function Dashboard({ user }: { user: User | null }) {
       {modal?.type === 'editor' && (
         <PaymentEditor
           items={all}
-          incoming={people}
+          incoming={people && !modal.item}
           item={modal.item}
           close={close}
           date={date || today}
