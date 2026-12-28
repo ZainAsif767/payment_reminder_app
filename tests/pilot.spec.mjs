@@ -16,7 +16,7 @@ test('schedule, share, receive, forecast, refresh and delete in the emulators', 
   await p.goto(base + '/signup')
   await fill('name', 'Sample')
   await fill('email', email)
-  await fill('password', 'Test99_Fake@112')
+  await fill('password', crypto.randomUUID())
   await p.locator('form .primary').click()
   await click('Add payment')
   await fill('title', 'Monthly lease')
