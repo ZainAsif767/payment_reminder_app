@@ -10,6 +10,12 @@ For staging, set the existing Firebase web environment variables in .env.mobile.
 
 The web client remains independently deployable. Use npm run build after mobile builds to restore the web output in dist.
 
+## iOS workspace navigation
+
+Build with the iOS 26 SDK or newer. On iOS 26 and later, check that Today, Plan, People and Calendar appear in a single native Liquid Glass tab bar. Open the payday plan from Today and verify that Plan becomes selected. Scroll to the last action, open a dialog, dismiss it and leave the demo. The bar should hide for dialogs, the software keyboard and signed-out screens. Reenter the demo and check all four tabs again.
+
+Older iOS versions, Android and browsers use the existing HTML navigation. Test those layouts with the same four destinations.
+
 ## Private review widget
 
 For a signed iOS build provision App and DuewiseWidget with the same App Group, group.com.zainasif.duewise. Test both warm and cold launches via the widget. A tap resolves the first open deadline inside the current session. Android and iOS persist a count, generic action and update time. The next refresh hides counts older than 24 hours. There are no bill IDs, amounts or names in widget storage.

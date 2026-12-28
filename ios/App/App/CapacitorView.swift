@@ -53,6 +53,9 @@ final class BillInbox: CAPPlugin, CAPBridgedPlugin {
 
 final class DuewiseController: CAPBridgeViewController {
     override func capacitorDidLoad() {
+        if #available(iOS 26.0, *) {
+            bridge?.registerPluginInstance(WorkspaceTabs())
+        }
         bridge?.registerPluginInstance(WidgetBridge())
         bridge?.registerPluginInstance(Identity())
         bridge?.registerPluginInstance(BillInbox())

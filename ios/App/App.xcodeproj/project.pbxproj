@@ -23,6 +23,7 @@
 		BF716BA96C3AB836CD377213 /* ShareController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1994C54DABD06C887469705 /* ShareController.swift */; };
 		C17ABBCD89C308DACC60AFA3 /* BillShare.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 41604AFD189162391F94B749 /* BillShare.appex */; };
 		C603CF44877BBAAA98739818 /* Identity.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCD7DF42880DA30F3100A54B /* Identity.swift */; };
+		9C71EC04C37DF4FCD83FE62A /* WorkspaceTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A21BF98EF47DB1973516EF1 /* WorkspaceTabs.swift */; };
 		F9C8A936F0D6E2B15A3616F9 /* DuewiseWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = F18ED12A72758F1C66B2FB04 /* DuewiseWidget.appex */; };
 		F9DE8BBE085A68D375D3FDA0 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A14B5BD0F06C6EEAC90D075C /* Foundation.framework */; };
 /* End PBXBuildFile section */
@@ -78,6 +79,7 @@
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		A14B5BD0F06C6EEAC90D075C /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		CCD7DF42880DA30F3100A54B /* Identity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Identity.swift; sourceTree = "<group>"; };
+		6A21BF98EF47DB1973516EF1 /* WorkspaceTabs.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkspaceTabs.swift; sourceTree = "<group>"; };
 		D1994C54DABD06C887469705 /* ShareController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareController.swift; sourceTree = "<group>"; };
 		E8BF693FC5A106CDADDF7799 /* Widget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
 		F18ED12A72758F1C66B2FB04 /* DuewiseWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DuewiseWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -147,6 +149,7 @@
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
 				CCD7DF42880DA30F3100A54B /* Identity.swift */,
+				6A21BF98EF47DB1973516EF1 /* WorkspaceTabs.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -337,6 +340,7 @@
 				9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */,
 				9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */,
 				C603CF44877BBAAA98739818 /* Identity.swift in Sources */,
+				9C71EC04C37DF4FCD83FE62A /* WorkspaceTabs.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
