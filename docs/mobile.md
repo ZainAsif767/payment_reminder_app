@@ -9,3 +9,7 @@ For staging, set the existing Firebase web environment variables in .env.mobile.
 - Use a team-owned signing identity and check the bundle identifiers before distributing. Keep provisioning files, keystores and passwords out of git.
 
 The web client remains independently deployable. Use npm run build after mobile builds to restore the web output in dist.
+
+## Private review widget
+
+For a signed iOS build provision App and DuewiseWidget with the same App Group, group.com.zainasif.duewise. Test both warm and cold launches via the widget. A tap resolves the first open deadline inside the current session. Android and iOS persist a count, generic action and update time. The next refresh hides counts older than 24 hours. There are no bill IDs, amounts or names in widget storage.

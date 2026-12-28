@@ -1,0 +1,7 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:id="@+id/review" android:layout_width="match_parent" android:layout_height="match_parent"
+ android:orientation="vertical" android:gravity="center_vertical" android:background="@drawable/review_background" android:padding="16dp">
+ <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#D4EDE2" android:textSize="13sp" android:text="Duewise · 7 days"/>
+ <TextView android:id="@+id/count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="38sp" android:text="—"/>
+ <TextView android:id="@+id/action" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFDAA5" android:textSize="14sp" android:text="Open Duewise"/>
+</LinearLayout>
