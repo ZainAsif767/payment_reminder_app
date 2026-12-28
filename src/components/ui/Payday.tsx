@@ -3,7 +3,7 @@ import { doc, onSnapshot, setDoc, deleteDoc } from 'firebase/firestore'
 import { db } from '../../firebase/database'
 import { money, minor } from '../../money'
 import { offset } from '../../schedule'
-import { project, settlements, type Plan } from '../../forecast'
+import { project, settlements, type Plan, type Trial } from '../../forecast'
 import { currencies, labelDate, type Payment } from '../../payments'
 import Dialog from './Dialog'
 import './payday.css'
@@ -61,6 +61,7 @@ export default function Payday({
         else await deleteDoc(ref)
       } else setPlan(next)
       setEditing(false)
+      setTrial(null)
       setError('')
     } catch {
       setError('Check the amounts and your connection.')
@@ -68,7 +69,9 @@ export default function Payday({
       setBusy(false)
     }
   }
-  const result = plan && project(items, plan, today)
+  const [trial, setTrial] = useState<Trial | null>(null)
+  const baseline = plan && project(items, plan, today)
+  const result = plan && trial ? project(items, plan, today, trial) : baseline
   const fmt = (value: number) => money(value, plan!.currency)
   const open = () => setEditing(true)
   return (
@@ -91,51 +94,143 @@ export default function Payday({
       ) : (
         result && (
           <>
-            <section className="cash" aria-live="polite">
-              <header>
-                <h2>Before {labelDate(plan.payday)}</h2>
-                <button onClick={open}>Edit plan</button>
-              </header>
-              {result.stale ? (
-                <>
-                  <h3>Refresh your balance</h3>
-                  <p>Confirm today’s cash after any payments or receipts.</p>
-                </>
-              ) : result.margin === null ? (
-                <>
-                  <h3>Missing amounts</h3>
-                  <p>
-                    {result.missing.map((p) => p.title).join(', ')} · Enter amounts in Payments to finish
-                    the estimate.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h3>{fmt(Math.abs(result.margin))}</h3>
-                  <p>{result.margin < 0 ? 'below your reserve' : 'available above your reserve'}</p>
-                  {result.margin < 0 && (
-                    <strong>
-                      {plan.cash < plan.reserve
-                        ? 'Already below reserve today'
-                        : result.gap &&
-                          'First shortfall · ' + result.gap.title + ' on ' + labelDate(result.gap.day)}
-                    </strong>
+            <div>
+              <section className="cash" aria-live="polite">
+                <header>
+                  <h2>Before {labelDate(plan.payday)}</h2>
+                  <button onClick={open}>Edit plan</button>
+                </header>
+                {result.stale ? (
+                  <>
+                    <h3>Refresh your balance</h3>
+                    <p>Confirm today’s cash after any payments or receipts.</p>
+                  </>
+                ) : result.margin === null ? (
+                  <>
+                    <h3>Missing amounts</h3>
+                    <p>
+                      {result.missing.map((p) => p.title).join(', ')} · Enter amounts in Payments to
+                      finish the estimate.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    {trial && <strong>What if · Simulation</strong>}
+                    <h3>{fmt(Math.abs(result.margin))}</h3>
+                    <p>{result.margin < 0 ? 'below your reserve' : 'available above your reserve'}</p>
+                    {result.margin < 0 && (
+                      <strong>
+                        {plan.cash < plan.reserve
+                          ? 'Already below reserve today'
+                          : result.gap &&
+                            'First shortfall · ' + result.gap.title + ' on ' + labelDate(result.gap.day)}
+                      </strong>
+                    )}
+                  </>
+                )}
+                <div className="figures">
+                  <span>
+                    Cash · {labelDate(plan.asOf)}
+                    <b>{fmt(plan.cash)}</b>
+                  </span>
+                  <span>
+                    Reserve<b>{fmt(plan.reserve)}</b>
+                  </span>
+                </div>
+              </section>
+              {baseline?.margin != null && (
+                <section className="trial">
+                  <header>
+                    <h2>What if…</h2>
+                    <button onClick={() => setTrial(trial ? null : {})}>
+                      {trial ? 'Reset' : 'Try a scenario'}
+                    </button>
+                  </header>
+                  {trial ? (
+                    <>
+                      <p>
+                        Original margin {fmt(baseline.margin)}. This preview won’t change your payments.
+                      </p>
+                      <label>
+                        Spend today ({plan.currency})
+                        <span className="field">
+                          <input
+                            type="number"
+                            min="0"
+                            step=".01"
+                            max="999999999.99"
+                            inputMode="decimal"
+                            placeholder="0.00"
+                            onChange={(e) =>
+                              setTrial({
+                                ...trial,
+                                purchase:
+                                  e.target.validity.valid && e.target.value
+                                    ? Math.round(Number(e.target.value) * 100)
+                                    : 0,
+                              })
+                            }
+                          />
+                        </span>
+                      </label>
+                      {items
+                        .filter(
+                          (p) => !p.paid && p.dueDate < plan.payday && p.currency === plan.currency,
+                        )
+                        .map((p) =>
+                          p.person ? (
+                            <label key={p.id}>
+                              {p.person} pays {fmt(p.amount! - p.received!)}
+                              <select
+                                value={trial.expected?.[p.id] ?? ''}
+                                onChange={(e) =>
+                                  setTrial({
+                                    ...trial,
+                                    expected: { ...trial.expected, [p.id]: e.target.value },
+                                  })
+                                }
+                              >
+                                <option value="">After payday or unknown</option>
+                                {[0, 3, 7].map((n) => {
+                                  const date = offset(p.dueDate < today ? today : p.dueDate, n)
+                                  return (
+                                    date < plan.payday && (
+                                      <option key={n} value={date}>
+                                        {labelDate(date)} {n ? ' · +' + n + ' days' : ''}
+                                      </option>
+                                    )
+                                  )
+                                })}
+                              </select>
+                            </label>
+                          ) : p.lead != null ? (
+                            <label key={p.id} className="tick">
+                              <input
+                                type="checkbox"
+                                checked={!!trial.skip?.includes(p.id)}
+                                onChange={(e) =>
+                                  setTrial({
+                                    ...trial,
+                                    skip: e.target.checked
+                                      ? [...(trial.skip ?? []), p.id]
+                                      : trial.skip?.filter((id) => id !== p.id),
+                                  })
+                                }
+                              />
+                              Skip {p.title} · {fmt(p.amount ?? 0)}
+                            </label>
+                          ) : null,
+                        )}
+                    </>
+                  ) : (
+                    <p>Try a purchase, a late repayment or skipping a renewal.</p>
                   )}
-                </>
+                </section>
               )}
-              <div className="figures">
-                <span>
-                  Cash · {labelDate(plan.asOf)}
-                  <b>{fmt(plan.cash)}</b>
-                </span>
-                <span>
-                  Reserve<b>{fmt(plan.reserve)}</b>
-                </span>
-              </div>
-            </section>
+            </div>
             <section className="timeline">
               <header>
-                <h2>Projected balance</h2>
+                <h2>{trial ? 'Simulated' : 'Projected'} balance</h2>
                 <span>{plan.currency}</span>
               </header>
               {result.margin !== null &&
@@ -151,9 +246,16 @@ export default function Payday({
                     </span>
                   </div>
                 ))}
+              {result.margin !== null && (
+                <div>
+                  <b>Lowest {fmt(result.low)}</b>
+                  <b>Ending {fmt(result.balance)}</b>
+                </div>
+              )}
               <p>
-                Based on listed bills before payday. Overdue bills count today. Expected income and
-                unlisted spending are excluded.{' '}
+                {trial
+                  ? 'Only the selected hypothetical receipts count. Bills come first on the same day.'
+                  : 'Based on listed bills before payday. Overdue bills count today. Expected income and unlisted spending are excluded.'}{' '}
                 {result.other > 0 && result.other + ' bills in other currencies excluded.'}
               </p>
             </section>
