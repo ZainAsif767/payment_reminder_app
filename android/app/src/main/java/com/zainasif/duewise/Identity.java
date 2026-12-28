@@ -7,6 +7,8 @@ import androidx.credentials.CustomCredential;
 import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.NoCredentialException;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -47,7 +49,13 @@ public class Identity extends Plugin {
                     }
                 }
                 @Override public void onError(GetCredentialException error) {
-                    call.reject("Sign-in did not complete");
+                    if (error instanceof GetCredentialCancellationException) {
+                        call.reject("Sign-in cancelled", "GOOGLE_CANCELLED");
+                    } else if (error instanceof NoCredentialException) {
+                        call.reject("No Google account available", "GOOGLE_NO_ACCOUNT");
+                    } else {
+                        call.reject("Google sign-in unavailable", "GOOGLE_UNAVAILABLE");
+                    }
                 }
             });
     }

@@ -25,6 +25,8 @@ For a signed iOS build provision App and DuewiseWidget with the same App Group, 
 Register com.zainasif.duewise with the same Firebase project as the web client on both platforms. Add the Android signing certificate fingerprints in Firebase and enable the desired Auth providers.
 
 - Android uses Credential Manager. Set VITE_GOOGLE_WEB_CLIENT_ID to the server OAuth client ID in .env.mobile.local.
+  For the private beta, register `com.zainasif.duewise.beta` with the beta key's SHA-1 and SHA-256 fingerprints. Check that the Android OAuth client matches that package and SHA-1, and the web OAuth client matches the Google provider in Firebase. Use only the public web client ID in the app.
+  Run `npm run mobile:android-beta`, then `cd android && ./gradlew -PduewiseBetaBuild=2 :app:assembleRelease`. Increment the build number for each update. Sign the release APK with the same private beta key and verify with apksigner. Install over the previous beta, check the Google account chooser and cancellation, and complete sign-in with a test account.
 - For iOS set VITE_GOOGLE_IOS_CLIENT_ID to the iOS OAuth client ID as well. Set DUEWISE_GOOGLE_SCHEME in Xcode to that client ID with the dot-separated components reversed. Enable Sign in with Apple on the App ID and in Firebase Auth and set VITE_APPLE_SIGN_IN=true. The iOS Google button requires Apple sign-in enabled as well.
 - Run npm run mobile:sync, then build. Use test accounts to verify the Firebase UID matches the web session. Test provider cancellation, Apple private relay addresses and revocation before submission. Never put a client secret or private signing key in a VITE variable.
 

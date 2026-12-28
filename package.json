@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "mobile:android-beta": "node scripts/check-android-beta.mjs && tsc -b && vite build --mode mobile && cap sync android",
     "mobile:sync": "tsc -b && vite build --mode mobile && cap sync",
     "mobile:demo": "tsc -b && vite build --mode demo && cap sync",
     "build": "tsc -b && vite build",

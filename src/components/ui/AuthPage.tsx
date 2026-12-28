@@ -122,7 +122,12 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
         await signInWithEmailAndPassword(auth, email, password)
       }
     } catch (err) {
-      const code = err instanceof FirebaseError ? err.code : ''
+      const code = err instanceof FirebaseError || (err instanceof Error && 'code' in err) ? String(err.code) : ''
+      if (!form && code === 'GOOGLE_CANCELLED') return
+      if (!form && code === 'GOOGLE_NO_ACCOUNT')
+        return setError('Add a Google account in Android settings, then try again.')
+      if (!form && code === 'GOOGLE_UNAVAILABLE')
+        return setError('Check that Google Play services is up to date, or sign in with email.')
       if (reset && ['auth/user-not-found', 'auth/user-disabled'].includes(code)) setSent(true)
       else if (code === 'auth/too-many-requests')
         setError('Too many attempts. Wait a few minutes and try again.')
