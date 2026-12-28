@@ -30,6 +30,8 @@ import Brand from './Brand'
 import Calendar from './Calendar'
 import Dialog from './Dialog'
 import PaymentEditor from './PaymentEditor'
+import { native, useAlerts, clearAlerts } from '../../localAlerts'
+import PhoneReminders from './PhoneReminders'
 import ReminderSettings from './ReminderSettings'
 import './dashboard.css'
 
@@ -55,6 +57,7 @@ export default function Dashboard({ user }: { user: User | null }) {
   const [filter, setFilter] = useState<Filter>('All')
   const [search, setSearch] = useState('')
   const [today, setToday] = useState(dayKey)
+  useAlerts(user?.uid, items, today)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -95,7 +98,7 @@ export default function Dashboard({ user }: { user: User | null }) {
     if (user) {
       // Do not keep someone signed in if their push service is unavailable.
       await Promise.race([
-        removeBrowserToken(user.uid).catch(() => undefined),
+        (native ? clearAlerts() : removeBrowserToken(user.uid)).catch(() => undefined),
         new Promise((resolve) => setTimeout(resolve, 2000)),
       ])
       await signOut(backend!.auth)
@@ -427,7 +430,12 @@ export default function Dashboard({ user }: { user: User | null }) {
           )}
         </Receipt>
       )}
-      {modal?.type === 'reminders' && <ReminderSettings uid={user?.uid} close={close} />}
+      {modal?.type === 'reminders' &&
+        (native && user ? (
+          <PhoneReminders items={all} uid={user.uid} close={close} />
+        ) : (
+          <ReminderSettings uid={user?.uid} close={close} />
+        ))}
       {(deleting || modal?.type === 'logout') && (
         <Dialog title={confirmTitle} close={close} busy={busy}>
           <p>
