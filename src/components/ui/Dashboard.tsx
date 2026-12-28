@@ -1,4 +1,5 @@
 import { useInvitations } from '../../invitations'
+import { sections, useWorkspaceTabs, type Section } from '../../workspaceTabs'
 import { useWidget } from '../../widget'
 import { useCallback, useEffect, useState } from 'react'
 import { signOut, type User } from 'firebase/auth'
@@ -51,7 +52,7 @@ export default function Dashboard({ user }: { user: User | null }) {
   const navigate = useNavigate()
   const { items, failed, save, change, record } = usePayments(user?.uid)
   const [modal, setModal] = useState<Modal>()
-  const [view, setView] = useState<'Today' | 'Plan' | 'People' | 'Calendar'>('Today')
+  const [view, setView] = useState<Section>('Today')
   const people = view === 'People'
   const edit = useCallback((item: Payment) => {
     setModal({ type: item.person ? 'receipt' : 'editor', item })
@@ -80,11 +81,18 @@ export default function Dashboard({ user }: { user: User | null }) {
     setModal(undefined)
     setError('')
   }
-  function selectDay(key: string) {
+  const selectDay = useCallback((key: string) => {
     setDate(key)
     setFilter('All')
     setSearch('')
-  }
+  }, [])
+  const chooseSection = useCallback((section: Section) => {
+    selectDay('')
+    setView(section)
+    window.scrollTo(0, 0)
+  }, [selectDay])
+  const nativeTabs = useWorkspaceTabs(view, chooseSection)
+
   async function perform(action: () => Promise<void>, message: string, dismiss = true) {
     setBusy(true)
     setError('')
@@ -150,7 +158,7 @@ export default function Dashboard({ user }: { user: User | null }) {
   const confirmTitle = deleting ? 'Delete payment?' : user ? 'Sign out?' : 'Leave the demo?'
 
   return (
-    <div className="dashboard">
+    <div className="dashboard" data-ios-tabs={nativeTabs || undefined}>
       <header className="bar">
         <div className="wrap">
           <Brand />
@@ -179,15 +187,11 @@ export default function Dashboard({ user }: { user: User | null }) {
           />
         )}
         <nav className="views" aria-label="Workspace">
-          {(['Today', 'Plan', 'People', 'Calendar'] as const).map((key) => (
+          {sections.map((key) => (
             <button
               key={key}
               aria-current={view === key ? 'page' : undefined}
-              onClick={() => {
-                selectDay('')
-                setView(key)
-                window.scrollTo(0, 0)
-              }}
+              onClick={() => chooseSection(key)}
             >
               {key === 'Plan' ? (
                 <Wallet />
@@ -228,11 +232,7 @@ export default function Dashboard({ user }: { user: User | null }) {
         {!user && view === 'Today' && (
           <button
             className="sample-plan"
-            onClick={() => {
-              selectDay('')
-              setView('Plan')
-              window.scrollTo(0, 0)
-            }}
+            onClick={() => chooseSection('Plan')}
           >
             <strong>What if they pay late?</strong>
             <span>Try the payday plan →</span>
