@@ -122,20 +122,20 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
         await signInWithEmailAndPassword(auth, email, password)
       }
     } catch (err) {
-      if (!form && err instanceof Error && err.message === 'Sign-in cancelled') return
       const code = err instanceof FirebaseError ? err.code : ''
       if (reset && ['auth/user-not-found', 'auth/user-disabled'].includes(code)) setSent(true)
       else if (code === 'auth/too-many-requests')
         setError('Too many attempts. Wait a few minutes and try again.')
       else if (code === 'auth/network-request-failed')
         setError('Check your internet connection and try again.')
-      else if (!form)
+      else if (!form) {
+        if (err instanceof Error && err.message === 'Sign-in cancelled') return
         setError(
           Capacitor.isNativePlatform()
             ? 'Sign-in didn’t finish. Try again.'
             : 'Google sign-in didn’t finish. Allow pop-ups and try again.',
         )
-      else if (reset) setError('Couldn’t request a reset link. Check your email address and try again.')
+      } else if (reset) setError('Couldn’t request a reset link. Check your email address and try again.')
       else if (signup)
         setError(
           'Couldn’t create an account. Try a stronger password or sign in to an existing account.',
