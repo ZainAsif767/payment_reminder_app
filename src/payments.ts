@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { collection, doc, onSnapshot, runTransaction, type DocumentData } from 'firebase/firestore'
 import { db } from './firebase/database'
 
-import { receive } from './money'
+import { split, type Share, receive } from './money'
 import { dates, type Cadence, type Repeat } from './schedule'
 
 export const currencies = ['USD', 'EUR', 'GBP', 'PKR', 'INR', 'CAD', 'AUD']
@@ -14,6 +14,7 @@ export interface Payment {
   paid: boolean
   amount: number | null // minor units
   currency: string
+  linked?: string
   person?: string
   received?: number
   promised?: string
@@ -138,6 +139,7 @@ export function usePayments(uid?: string) {
     previous?: Payment,
     repeat?: Repeat,
     draft = crypto.randomUUID() as string,
+    share?: Share,
   ) {
     if (previous) {
       const edited = { ...previous, ...details }
@@ -145,6 +147,7 @@ export function usePayments(uid?: string) {
       if (!details.manage) delete edited.manage
       return commit([edited], previous)
     }
+    if (share) return commit(split({ ...details, id: draft + '-0' }, share))
     const days = repeat ? dates(details.dueDate, repeat) : [details.dueDate]
     return commit(
       days.map((dueDate, i) => ({

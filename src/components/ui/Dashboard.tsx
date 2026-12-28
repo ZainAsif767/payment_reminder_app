@@ -228,6 +228,8 @@ export default function Dashboard({ user }: { user: User | null }) {
                 <ul>
                   {visible.map((item) => {
                     const state = status(item, today)
+                    const linked =
+                      item.linked && !item.person ? all.find((p) => p.id === item.linked) : null
                     const toggle = `Mark ${item.title} as ${item.paid ? 'unpaid' : 'paid'}`
                     return (
                       <li key={item.id}>
@@ -264,6 +266,10 @@ export default function Dashboard({ user }: { user: User | null }) {
                             {item.title}
                           </strong>
                           <span>
+                            {linked &&
+                              'Your share ' +
+                                money(item.amount! - linked.amount!, item.currency) +
+                                ' · '}
                             {labelDate(item.dueDate)} {item.cadence && ' · ' + item.cadence}
                             {item.description && ' · ' + item.description}
                           </span>
@@ -325,8 +331,8 @@ export default function Dashboard({ user }: { user: User | null }) {
           item={modal.item}
           close={close}
           date={date || today}
-          save={async (details, id, repeat, draft) => {
-            await save(details, id, repeat, draft)
+          save={async (details, id, repeat, draft, share) => {
+            await save(details, id, repeat, draft, share)
             selectDay('')
             close()
             setNotice(
@@ -353,7 +359,7 @@ export default function Dashboard({ user }: { user: User | null }) {
         <Dialog title={confirmTitle} close={close} busy={busy}>
           <p>
             {deleting
-              ? `“${modal.item.title}” will be permanently deleted.`
+              ? `“${modal.item.title}” will be permanently deleted. ${modal.item.linked ? 'The other part of the split will stay.' : ''}`
               : user
                 ? 'You’ll need to sign in again to see your payments.'
                 : 'Your sample payments will reset.'}

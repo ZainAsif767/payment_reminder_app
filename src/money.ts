@@ -20,6 +20,26 @@ export function receive(item: Payment, cents: number) {
     throw new RangeError('Check the amount received.')
   return { ...item, received: (item.received ?? 0) + cents, paid: cents === remaining(item) }
 }
+export type Share = { person: string; amount: number; dueDate: string }
+export function split(bill: Payment, share: Share): Payment[] {
+  if (!bill.amount || share.amount <= 0 || share.amount >= bill.amount || !share.person.trim())
+    throw new RangeError('Enter a name and a share smaller than the full bill.')
+  const id = bill.id + '-share'
+  return [
+    { ...bill, linked: id },
+    {
+      id,
+      linked: bill.id,
+      ...share,
+      received: 0,
+      title: bill.title,
+      currency: bill.currency,
+      description: 'Shared bill',
+      paid: false,
+    },
+  ]
+}
+
 export function followUp(p: Payment) {
   return (
     'Hi ' +

@@ -10,3 +10,13 @@ test('partial receipts leave the original amount intact and cannot overpay', () 
   assert.equal(receive(next, 291).paid, true)
   assert.throws(() => minor('1.001'))
 })
+import { split } from '../src/money.ts'
+test('a private split retains the full outlay and isolates notes', () => {
+  const bill = { id: 'r', amount: 300, description: 'private' }
+  const [out, owed] = split(bill, { person: 'Sam', amount: 120 })
+  assert.equal(out.amount, 300)
+  assert.equal(owed.linked, out.id)
+  assert.equal(out.linked, owed.id)
+  assert.notEqual(owed.description, bill.description)
+  assert.throws(() => split(bill, { person: 'Sam', amount: 300 }))
+})
