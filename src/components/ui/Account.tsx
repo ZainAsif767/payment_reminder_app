@@ -26,6 +26,7 @@ async function erase(user: User) {
   }
   const batch = writeBatch(store)
   batch.delete(doc(store, 'accounts', user.uid, 'settings', 'plan'))
+  batch.delete(doc(store, 'accounts', user.uid, 'settings', 'profile'))
   batch.delete(doc(store, 'reminders', user.uid))
   await batch.commit()
   clearWidget()
@@ -62,7 +63,10 @@ export default function Account({ user, privacy = false }: { user: User | null; 
           <h2>What you save</h2>
           <p>
             Firebase Authentication manages your sign-in. Firestore stores payments, balances you choose
-            to enter, repayment details and any invitations you create. Demo entries stay in memory.
+            to enter, repayment details and any invitations you create. Your Duewise display name and
+            custom photo are private to your account. We resize photos on your device and save only the
+            square thumbnail. If you use your Google photo, it loads from Google. Demo entries stay in
+            memory.
           </p>
           <h2>What others see</h2>
           <p>
@@ -85,9 +89,9 @@ export default function Account({ user, privacy = false }: { user: User | null; 
         <>
           <p>Sign in again shortly before deleting. Close Duewise on other devices and tabs first.</p>
           <p>
-            This permanently removes the signed-in account, its current payments, receipts, cash plan,
-            shared links you created and browser reminder subscription. Deletion can’t undo messages you
-            sent, erase someone else’s records or remove offline copies on another device.
+            This permanently removes the signed-in account, its profile, current payments, receipts, cash
+            plan, shared links you created and browser reminder subscription. Deletion can’t undo
+            messages you sent, erase someone else’s records or remove offline copies on another device.
           </p>
           <p>Archived records from the earlier app require separate review by the project owner.</p>
           {user ? (

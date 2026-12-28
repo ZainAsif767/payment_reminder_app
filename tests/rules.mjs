@@ -95,6 +95,33 @@ test('promises require internally consistent minor units', async () => {
   await assertFails(updateDoc(ref, { received: -1 }))
   await assertSucceeds(updateDoc(ref, { received: 100, paid: true }))
 })
+test('profiles are private, cannot be listed and only accept bounded photo choices', async () => {
+  const path = 'accounts/alice/settings/profile'
+  const profile = { name: 'Alice', photo: 'google' }
+  const ref = doc(owner, path)
+  await assertSucceeds(setDoc(ref, profile))
+  await assertSucceeds(getDoc(ref))
+  await assertSucceeds(updateDoc(ref, { photo: 'initials' }))
+  await assertSucceeds(updateDoc(ref, { photo: 'data:image/jpeg;base64,/9j/' + 'A'.repeat(90000) }))
+  for (const client of [guest, other]) {
+    await assertFails(getDoc(doc(client, path)))
+    await assertFails(setDoc(doc(client, path), profile))
+    await assertFails(deleteDoc(doc(client, path)))
+  }
+  await assertFails(getDocs(collection(owner, 'accounts/alice/settings')))
+  for (const invalid of [
+    { name: ' ' },
+    { name: 'x'.repeat(81) },
+    { role: 'admin' },
+    { photo: 'https://example.test/avatar' },
+    { photo: 'data:image/svg+xml;base64,AAAA' },
+    { photo: 'data:image/jpeg;base64,/9j/' + 'A'.repeat(96000) },
+  ]) {
+    await assertFails(updateDoc(ref, invalid))
+  }
+  await assertSucceeds(deleteDoc(ref))
+})
+
 test('cash snapshots are private and bounded', async () => {
   const ref = 'accounts/alice/settings/plan'
   const data = {
