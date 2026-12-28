@@ -166,3 +166,13 @@ dialog { max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-
 .scanner { background:var(--mist); border-radius:14px; padding:12px 15px; margin-bottom:15px; display:grid; gap:4px; overflow-wrap:anywhere }
 .scanner button { justify-content:flex-start; color:var(--green); min-height:34px }
 .scanner strong { color:#903710; font-size:14px }
+.sample-plan { width:100%; display:grid; justify-items:start; justify-content:start; text-align:left; padding:32px; margin:0 0 24px; border-radius:22px; background:linear-gradient(90deg,#e6f2e9 0%,#e6f2e9 42%,#e6f2e900 72%),url('/hills.webp') right 24%/60% auto no-repeat; gap:9px }
+.sample-plan strong { font:550 clamp(26px,3.3vw,38px)/1.06 var(--serif); letter-spacing:-.04em }
+.sample-plan span { color:var(--green); font-size:15px }
+.sample-plan:hover span { text-decoration:underline; text-underline-offset:3px }
+.dashboard:has(.sample-plan) .calendar img { display:none }
+@media(max-width:700px){
+ .sample-plan { padding:20px; background-size:100%,auto 100%; background-position:center,right -46px center; background-image:linear-gradient(90deg,#e6f2e9 0%,#e6f2e9 44%,#e6f2e900 74%),url('/hills.webp'); margin-bottom:16px }
+ .sample-plan strong { max-width:160px }
+ .sample-plan span { font-size:13px }
+}
