@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { collection, doc, onSnapshot, runTransaction, type DocumentData } from 'firebase/firestore'
 import { db } from './firebase/database'
 
+import { receive } from './money'
 import { dates, type Cadence, type Repeat } from './schedule'
 
 export const currencies = ['USD', 'EUR', 'GBP', 'PKR', 'INR', 'CAD', 'AUD']
@@ -13,6 +14,9 @@ export interface Payment {
   paid: boolean
   amount: number | null // minor units
   currency: string
+  person?: string
+  received?: number
+  promised?: string
   lead?: number
   manage?: string
   series?: string
@@ -71,6 +75,7 @@ function samples(): Payment[] {
   ]
   return rows.map(([title, description, amount, days, paid]) => ({
     id: title,
+    ...(title === 'Car insurance' ? { title: 'Design invoice', person: 'Alex', received: 10000 } : {}),
     ...(title === 'Gym membership' ? { lead: 5 } : {}),
     title,
     description,
@@ -156,5 +161,8 @@ export function usePayments(uid?: string) {
     return commit(paid === undefined ? [] : [{ ...item, paid }], item)
   }
 
-  return { items, failed, save, change }
+  async function record(item: Payment, cents: number) {
+    return commit([receive(item, cents)], item)
+  }
+  return { items, failed, save, change, record }
 }

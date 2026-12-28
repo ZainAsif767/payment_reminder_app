@@ -7,7 +7,12 @@ service cloud.firestore {
     }
 
     function validPayment(p) {
-      return p.keys().hasOnly(['title', 'description', 'dueDate', 'paid', 'amount', 'currency','series','cadence','lead','manage'])
+      return p.keys().hasOnly(['title', 'description', 'dueDate', 'paid', 'amount', 'currency','series','cadence','lead','manage','person','received','promised'])
+        && ((!('person' in p) && !('received' in p) && !('promised' in p)) ||
+          (p.person is string && p.person.size() <= 80 && p.person.matches('.*\\S.*')
+            && p.amount is int && p.received is int && p.received >= 0 && p.received <= p.amount
+            && p.paid == (p.received == p.amount) && !('lead' in p)
+            && (!('promised' in p) || (p.promised is string && p.promised.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))))
         && (!('lead' in p) || (p.lead is int && p.lead >= 0 && p.lead <= 90))
         && (!('manage' in p) || ('lead' in p && p.manage is string && p.manage.size() <= 500 && p.manage.matches('https://.+')))
         && ((!('series' in p) && !('cadence' in p)) ||

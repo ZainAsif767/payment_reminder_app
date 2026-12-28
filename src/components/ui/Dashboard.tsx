@@ -6,6 +6,8 @@ import { backend } from '../../firebase/firebase'
 import { removeBrowserToken } from '../../firebase/reminders'
 import { dayKey, labelDate, status, usePayments, type Payment } from '../../payments'
 import { offset } from '../../schedule'
+import Receipt from './Receipt'
+import { money, remaining } from '../../money'
 import Brand from './Brand'
 import Calendar from './Calendar'
 import Dialog from './Dialog'
@@ -17,13 +19,19 @@ const filters = ['All', 'Due now', 'Upcoming', 'Paid'] as const
 type Filter = (typeof filters)[number]
 type Modal =
   | { type: 'editor'; item?: Payment }
+  | { type: 'receipt'; item: Payment }
   | { type: 'delete'; item: Payment }
   | { type: 'reminders' | 'logout' }
 
 export default function Dashboard({ user }: { user: User | null }) {
   const navigate = useNavigate()
-  const { items, failed, save, change } = usePayments(user?.uid)
+  const { items, failed, save, change, record } = usePayments(user?.uid)
   const [modal, setModal] = useState<Modal>()
+  const [view, setView] = useState<'Today' | 'People' | 'Calendar'>('Today')
+  const people = view === 'People'
+  function edit(item: Payment) {
+    setModal({ type: item.person ? 'receipt' : 'editor', item })
+  }
   const [date, setDate] = useState('')
   const [filter, setFilter] = useState<Filter>('All')
   const [search, setSearch] = useState('')
@@ -76,7 +84,11 @@ export default function Dashboard({ user }: { user: User | null }) {
     navigate('/signin', { replace: true })
   }
 
-  const rows = items ?? []
+  const all = items ?? []
+  const rows = all.filter((p) => (people ? !!p.person : view === 'Calendar' || !p.person))
+  const totals = new Map<string, number>()
+  for (const p of rows)
+    if (p.person && !p.paid) totals.set(p.currency, (totals.get(p.currency) ?? 0) + remaining(p))
   function matches(item: Payment, key: Filter) {
     if (key === 'All') return true
     if (key === 'Due now') return !item.paid && item.dueDate <= today
@@ -86,7 +98,9 @@ export default function Dashboard({ user }: { user: User | null }) {
   const scoped = rows.filter(
     (item) =>
       (!date || item.dueDate === date) &&
-      (item.title + ' ' + item.description).toLowerCase().includes(search.trim().toLowerCase()),
+      (item.title + ' ' + item.description + ' ' + (item.person ?? ''))
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()),
   )
   const visible = scoped
     .filter((item) => matches(item, filter))
@@ -127,17 +141,34 @@ export default function Dashboard({ user }: { user: User | null }) {
         </div>
       </header>
       <main className="wrap">
+        <nav className="views" aria-label="Workspace">
+          {(['Today', 'People', 'Calendar'] as const).map((key) => (
+            <button
+              key={key}
+              aria-current={view === key ? 'page' : undefined}
+              onClick={() => {
+                selectDay('')
+                setView(key)
+                window.scrollTo(0, 0)
+              }}
+            >
+              {key}
+            </button>
+          ))}
+        </nav>
         <header className="overview">
           <div>
-            <h1>Payments</h1>
+            <h1>{people ? 'Money owed' : view === 'Calendar' ? 'Calendar' : 'Payments'}</h1>
             <p>
-              {!user
-                ? 'Sample payments. Changes last until you leave or reload.'
-                : user.displayName || user.email}
+              {people
+                ? (Array.from(totals, ([c, n]) => money(n, c)).join(' + ') || 'Nothing') + ' outstanding'
+                : !user
+                  ? 'Sample payments. Changes last until you leave or reload.'
+                  : user.displayName || user.email}
             </p>
           </div>
           <button className="primary" onClick={() => setModal({ type: 'editor' })}>
-            <Plus /> Add payment
+            <Plus /> {people ? 'Add promise' : 'Add payment'}
           </button>
         </header>
         {failed ? (
@@ -147,7 +178,7 @@ export default function Dashboard({ user }: { user: User | null }) {
         ) : !items ? (
           <p role="status">Loading payments…</p>
         ) : (
-          <div className="workspace">
+          <div className={'workspace ' + (view === 'Calendar' ? 'by-date' : '')}>
             <section className="ledger" aria-label="Payment list">
               <header>
                 <h2>{due ? `${due} due now` : rows.length ? 'All caught up' : 'Your payments'}</h2>
@@ -200,36 +231,51 @@ export default function Dashboard({ user }: { user: User | null }) {
                     const toggle = `Mark ${item.title} as ${item.paid ? 'unpaid' : 'paid'}`
                     return (
                       <li key={item.id}>
-                        <button
-                          className="check"
-                          role="checkbox"
-                          aria-checked={item.paid}
-                          title={toggle}
-                          aria-label={toggle}
-                          disabled={busy}
-                          onClick={() =>
-                            perform(
-                              () => change(item, !item.paid),
-                              item.paid ? 'Marked as unpaid' : 'Marked as paid',
-                              false,
-                            )
-                          }
-                        >
-                          <Check />
-                        </button>
-                        <button className="summary" onClick={() => setModal({ type: 'editor', item })}>
-                          <strong>{item.title}</strong>
+                        {item.person ? (
+                          <button
+                            className="avatar"
+                            aria-label={'Receipts for ' + item.person}
+                            onClick={() => edit(item)}
+                          >
+                            {item.person[0]}
+                          </button>
+                        ) : (
+                          <button
+                            className="check"
+                            role="checkbox"
+                            aria-checked={item.paid}
+                            title={toggle}
+                            aria-label={toggle}
+                            disabled={busy}
+                            onClick={() =>
+                              perform(
+                                () => change(item, !item.paid),
+                                item.paid ? 'Marked as unpaid' : 'Marked as paid',
+                                false,
+                              )
+                            }
+                          >
+                            <Check />
+                          </button>
+                        )}
+                        <button className="summary" onClick={() => edit(item)}>
+                          <strong>
+                            {item.person && item.person + ' · '}
+                            {item.title}
+                          </strong>
                           <span>
                             {labelDate(item.dueDate)} {item.cadence && ' · ' + item.cadence}
                             {item.description && ' · ' + item.description}
                           </span>
                         </button>
                         <span className="amount">
-                          {item.amount != null &&
-                            (item.amount / 100).toLocaleString('en-US', {
-                              style: 'currency',
-                              currency: item.currency,
-                            })}
+                          {item.person && !item.paid
+                            ? '+' + money(remaining(item), item.currency)
+                            : item.amount != null &&
+                              (item.amount / 100).toLocaleString('en-US', {
+                                style: 'currency',
+                                currency: item.currency,
+                              })}
                         </span>
                         <span className="status" data-state={state}>
                           {state}
@@ -238,7 +284,7 @@ export default function Dashboard({ user }: { user: User | null }) {
                           <button
                             className="icon"
                             aria-label={`Edit ${item.title}`}
-                            onClick={() => setModal({ type: 'editor', item })}
+                            onClick={() => edit(item)}
                           >
                             <Pencil />
                           </button>
@@ -275,6 +321,7 @@ export default function Dashboard({ user }: { user: User | null }) {
       </main>
       {modal?.type === 'editor' && (
         <PaymentEditor
+          incoming={people}
           item={modal.item}
           close={close}
           date={date || today}
@@ -286,6 +333,19 @@ export default function Dashboard({ user }: { user: User | null }) {
               id ? 'Payment updated' : repeat ? repeat.count + ' payments scheduled' : 'Payment added',
             )
           }}
+        />
+      )}
+      {modal?.type === 'receipt' && (
+        <Receipt
+          item={modal.item}
+          close={close}
+          record={(amount) => record(modal.item, amount)}
+          reschedule={(dueDate) =>
+            save(
+              { ...modal.item, promised: modal.item.promised ?? modal.item.dueDate, dueDate },
+              modal.item,
+            )
+          }
         />
       )}
       {modal?.type === 'reminders' && <ReminderSettings uid={user?.uid} close={close} />}
