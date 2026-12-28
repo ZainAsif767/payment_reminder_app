@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { createWorker, OEM } from 'tesseract.js'
 import corePath from 'tesseract.js-core/tesseract-core-lstm.wasm.js?url'
 import workerPath from 'tesseract.js/dist/worker.min.js?url'
@@ -11,7 +12,9 @@ export async function scan(file: File) {
   image.close()
   if (pixels > 16000000) throw Error('Crop the image to the bill and try again.')
   const worker = await createWorker('eng', OEM.LSTM_ONLY, {
-    langPath:new URL('.',new URL(english,location.href)).href,
+    // Android asset packaging expands .gz and drops that suffix in the APK.
+    gzip: Capacitor.getPlatform() !== 'android' || import.meta.env.DEV,
+    langPath: new URL('.', new URL(english, location.href)).href,
     corePath,
     workerPath,
     workerBlobURL: false,

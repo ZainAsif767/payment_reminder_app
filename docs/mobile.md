@@ -35,3 +35,17 @@ Before distribution:
 - Verify privacy disclosures and deletion of active data on staging, set the support contact and review the separate legacy archive. Deletion is paged and retriable. Close other writing clients first. Deleting an account does not remove an invitation created independently by someone else.
 - Check VoiceOver, TalkBack, keyboard navigation, large type and device orientation on each store build.
 - Sign and distribute internally before submitting to the stores. The offline demo build is for evaluation only.
+
+## Sharing a screenshot from Photos
+
+Register the iOS BillShare extension as com.zainasif.duewise.share and provision it with the same App Group as Duewise. Share one image to Duewise, then open the app within five minutes. Vision reads text locally in the extension. The handoff uses a protected cache file with text only. Duewise deletes it when read, discarded or next checked after expiry.
+
+On Android share a PNG, JPEG or WebP with read permission. The app keeps a temporary content URI in memory. It reads that image only after Review is selected. The image picker is also available in Add payment on all platforms. Verify sharing, decline, expiry, and duplicate review on a physical device before distribution.
+
+After archiving the simulator App.app as a ZIP and building the Android APK, run the following on a machine with unzip installed.
+
+```sh
+node tests/mobile-packages.mjs dist-mobile/Duewise-Android-demo.apk dist-mobile/Duewise-iOS-Simulator.zip
+```
+
+This checks both app extensions and the identical bundled web entry point. It also checks that the Android packager expanded the language model and iOS kept the gzip file. The scanner selects the path appropriate for each build.

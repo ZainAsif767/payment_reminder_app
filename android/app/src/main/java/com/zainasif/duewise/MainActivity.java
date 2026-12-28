@@ -10,7 +10,10 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(WidgetBridge.class);
         registerPlugin(Identity.class);
+        registerPlugin(BillInbox.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+            .setAppearanceLightStatusBars(true);
     }
 }
