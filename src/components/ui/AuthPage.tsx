@@ -24,6 +24,7 @@ import { FirebaseError } from 'firebase/app'
 import { backend } from '../../firebase/firebase'
 import google from '../../assets/google.svg'
 import Brand from './Brand'
+import Appearance from './Appearance'
 
 const scenes = [
   ['valley', 'A little reminder.', 'A lot less worry.'],
@@ -239,7 +240,7 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
                   {appleEnabled && (
                     <button
                       className="primary google"
-                      style={{ background: 'black' }}
+                      style={{ background: 'black', color: 'white' }}
                       disabled={busy}
                       onClick={() => authenticate(undefined, true)}
                     >
@@ -269,9 +270,10 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
               </>
             )}
           </p>
-          <Link className="privacy-link" to="/privacy">
-            Privacy
-          </Link>
+          <div className="auth-footer">
+            <Link className="privacy-link" to="/privacy">Privacy</Link>
+            <Appearance compact />
+          </div>
         </div>
       </section>
     </main>

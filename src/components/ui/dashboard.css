@@ -1,6 +1,6 @@
-.dashboard { min-height: 100svh; background: #f7f9f6; color: #183b2f }
+.dashboard { min-height: 100svh; background: var(--page); color: #183b2f }
 .wrap { width: min(1192px, 92%); margin: auto }
-.bar { background: #fff; border-bottom: 1px solid #e1e7e2 }
+.bar { background: var(--surface); border-bottom: 1px solid #e1e7e2 }
 .bar .wrap, .dashboard :where(header:not(.bar)), .dashboard footer, .actions, .tick, .notice { display: flex; align-items: center }
 .bar .wrap { min-height: 82px; gap: 16px }
 .bar .brand { font-size: 26px }
@@ -13,9 +13,9 @@
 .overview > div { min-width: 0; overflow-wrap: anywhere }
 .overview .primary { flex-shrink: 0 }
 .overview h1 { font: 510 54px/1 var(--serif); letter-spacing: -.045em }
-.overview p { color: var(--muted); font-size: 15px; margin-top: 4px }
+.overview p { overflow-wrap: anywhere; color: var(--muted); font-size: 15px; margin-top: 4px }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 29vw, 370px); gap: 28px; align-items: start; padding-bottom: 60px }
-.ledger, .calendar { background: white; border: 1px solid #e1e7e2; box-shadow: 0 3px 12px #19362305; border-radius: 22px; min-width: 0 }
+.ledger, .calendar { background: var(--surface); border: 1px solid #e1e7e2; box-shadow: 0 3px 12px #19362305; border-radius: 22px; min-width: 0 }
 .dashboard h2 { font-size: 22px; font-weight: 660; letter-spacing: -.04em; margin-right: auto }
 .ledger header { justify-content: space-between; gap: 10px; padding: 24px 28px 14px }
 .ledger .field { margin: 0; width: min(50%, 218px); min-height: 40px; box-shadow: none; font-size: 14px; gap: 8px; padding: 0 12px }
@@ -34,7 +34,7 @@
 .check { position: relative; width: 23px; height: 23px; border-radius: 50%; border: 1.6px solid #bac6bf; color: transparent }
 .check::before { content: ''; position: absolute; inset: -9px }
 .check:hover { color: var(--green); border-color: var(--green) }
-.check[aria-checked=true] { background: var(--green); color: white; border-color: transparent }
+.check[aria-checked=true] { background: var(--green); color: var(--on-green); border-color: transparent }
 .check[aria-checked=true] + .summary strong { color: var(--muted); text-decoration: line-through }
 .summary { display: grid; justify-content: stretch; text-align: left; gap: 3px }
 .summary strong, .summary span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
@@ -55,7 +55,7 @@
 .days span { font-size: 12px; color: var(--muted); padding-bottom: 8px }
 .days button { position: relative; width: 36px; height: 36px; border-radius: 50%; font-size: 14px; font-weight: 520 }
 .days button:hover, .days button[aria-current] { background: var(--mist); color: var(--green); font-weight: 750 }
-.days button[aria-pressed=true] { background: var(--green); color: white }
+.days button[aria-pressed=true] { background: var(--green); color: var(--on-green) }
 .marked::after, .calendar footer span::before { content: ''; width: 5px; height: 5px; background: #eb7432; border-radius: 50% }
 .marked::after { position: absolute; bottom: 2px }
 .calendar footer { justify-content: space-between; border-top: 1px solid #edf0ed; padding-top: 12px; font-size: 13px }
@@ -66,7 +66,7 @@
 .empty h2 { margin: 0 }
 .empty button { font-size: 14px; color: var(--green); text-decoration: underline; text-underline-offset: 3px }
 body:has(dialog[open]) { overflow: hidden }
-dialog { border: 0; border-radius: 22px; padding: 28px; width: min(450px, 93%); max-width: none; color: var(--ink); box-shadow: 0 24px 100px #0a211533; animation: reveal .2s }
+dialog { background: var(--surface); border: 0; border-radius: 22px; padding: 28px; width: min(450px, 93%); max-width: none; color: var(--ink); box-shadow: 0 24px 100px #0a211533; animation: reveal .2s }
 dialog::backdrop { background: #102e2470; backdrop-filter: blur(4px) }
 dialog header { margin-bottom: 22px }
 dialog h2 { font-size: 24px }
@@ -166,13 +166,13 @@ dialog { max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-
 .scanner { background:var(--mist); border-radius:14px; padding:12px 15px; margin-bottom:15px; display:grid; gap:4px; overflow-wrap:anywhere }
 .scanner button { justify-content:flex-start; color:var(--green); min-height:34px }
 .scanner strong { color:#903710; font-size:14px }
-.sample-plan { width:100%; display:grid; justify-items:start; justify-content:start; text-align:left; padding:32px; margin:0 0 24px; border-radius:22px; background:linear-gradient(90deg,#e6f2e9 0%,#e6f2e9 42%,#e6f2e900 72%),url('/hills.webp') right 24%/60% auto no-repeat; gap:9px }
+.sample-plan { width:100%; display:grid; justify-items:start; justify-content:start; text-align:left; padding:32px; margin:0 0 24px; border-radius:22px; background:linear-gradient(90deg,var(--banner,#e6f2e9) 42%, var(--banner-end, transparent) 72%),url('/hills.webp') right 24%/60% auto no-repeat; gap:9px }
 .sample-plan strong { font:550 clamp(26px,3.3vw,38px)/1.06 var(--serif); letter-spacing:-.04em }
 .sample-plan span { color:var(--green); font-size:15px }
 .sample-plan:hover span { text-decoration:underline; text-underline-offset:3px }
 .dashboard:has(.sample-plan) .calendar img { display:none }
 @media(max-width:700px){
- .sample-plan { padding:20px; background-size:100%,auto 100%; background-position:center,right -46px center; background-image:linear-gradient(90deg,#e6f2e9 0%,#e6f2e9 44%,#e6f2e900 74%),url('/hills.webp'); margin-bottom:16px }
+ .sample-plan { padding:20px; background-size:100%,auto 100%; background-position:center,right -46px center; background-image:linear-gradient(90deg,var(--banner,#e6f2e9) 44%, var(--banner-end, transparent) 74%),url('/hills.webp'); margin-bottom:16px }
  .sample-plan strong { max-width:160px }
  .sample-plan span { font-size:13px }
 }
