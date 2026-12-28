@@ -399,6 +399,7 @@ export default function Dashboard({ user }: { user: User | null }) {
       </main>
       {modal?.type === 'editor' && (
         <PaymentEditor
+          items={all}
           incoming={people}
           item={modal.item}
           close={close}

@@ -163,3 +163,6 @@ dialog { max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-
  .by-date .decisions { order:1 }
  .dashboard .overview h1 { font-size:clamp(25px,7.4vw,36px) }
 }
+.scanner { background:var(--mist); border-radius:14px; padding:12px 15px; margin-bottom:15px; display:grid; gap:4px; overflow-wrap:anywhere }
+.scanner button { justify-content:flex-start; color:var(--green); min-height:34px }
+.scanner strong { color:#903710; font-size:14px }

@@ -6,6 +6,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
+        assetFileNames: asset => asset.names.includes('eng.traineddata.gz') ? 'ocr/[name][extname]' : 'assets/[name]-[hash][extname]',
         onlyExplicitManualChunks: true,
         // Keep the database transport cacheable across UI releases.
         manualChunks(id) {
