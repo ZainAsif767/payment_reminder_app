@@ -23,3 +23,13 @@ test('ignore unconfirmed receipts, payday itself and other currencies', () => {
   assert.equal(project([{ ...rent, paid: true }], plan, today).margin, null)
   assert.equal(project([rent], plan, '2027-01-03').stale, true)
 })
+test('late income cannot conceal an earlier shortfall or count twice', () => {
+  const invoice = { ...rent, id: 'a', person: 'Sam', amount: 30000, received: 10000 }
+  const snapshot = { ...plan, settled: '[["a",10000]]' }
+  const items = [rent, invoice, { ...rent, lead: 2, id: 'gym', amount: 6000 }]
+  const result = project(items, snapshot, today, { expected: { a: rent.dueDate } })
+  assert.equal(result.margin, -3000)
+  assert.equal(result.balance, 25000)
+  assert.equal(project(items, snapshot, today, { skip: ['gym'], purchase: 1500 }).margin, 1500)
+  assert.equal(project(items, snapshot, today).balance, 5000)
+})

@@ -17,9 +17,12 @@ export function settlements(items: Payment[], currency: string) {
       .sort(([a], [b]) => String(a).localeCompare(String(b))),
   )
 }
-export function project(items: Payment[], plan: Plan, today: string) {
+export type Trial = { purchase?: number; expected?: Record<string, string>; skip?: string[] }
+export function project(items: Payment[], plan: Plan, today: string, trial: Trial = {}) {
   const open = items.filter((p) => !p.paid && p.dueDate < plan.payday)
-  const bills = open.filter((p) => p.currency === plan.currency && !p.person)
+  const bills = open.filter(
+    (p) => p.currency === plan.currency && !p.person && !(p.lead != null && trial.skip?.includes(p.id)),
+  )
   const missing = bills.filter((p) => p.amount == null)
   const entries = bills
     .filter((p) => p.amount != null)
@@ -29,6 +32,18 @@ export function project(items: Payment[], plan: Plan, today: string) {
       day: p.dueDate < today ? today : p.dueDate,
       delta: -p.amount!,
     }))
+  if (trial.purchase)
+    entries.push({ id: 'trial-spend', title: 'What-if purchase', day: today, delta: -trial.purchase })
+  for (const p of open) {
+    const day = trial.expected?.[p.id]
+    if (p.person && p.currency === plan.currency && day && day >= today && day < plan.payday)
+      entries.push({
+        id: p.id,
+        title: p.person + ' · hypothetical',
+        day,
+        delta: p.amount! - p.received!,
+      })
+  }
   entries.sort((a, b) => a.day.localeCompare(b.day) || a.delta - b.delta)
   let balance = plan.cash,
     low = balance
