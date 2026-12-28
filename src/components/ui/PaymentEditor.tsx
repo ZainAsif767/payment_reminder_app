@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { currencies, type Details, type Payment } from '../../payments'
 import { safeLink, offset, type Repeat, type Cadence } from '../../schedule'
-import { minor } from '../../money'
+import { type Share, minor } from '../../money'
 import Dialog from './Dialog'
 
 export default function PaymentEditor({
@@ -14,7 +14,13 @@ export default function PaymentEditor({
   incoming?: boolean
   item?: Payment
   close: () => void
-  save: (details: Details, item?: Payment, repeat?: Repeat, draft?: string) => Promise<void>
+  save: (
+    details: Details,
+    item?: Payment,
+    repeat?: Repeat,
+    draft?: string,
+    share?: Share,
+  ) => Promise<void>
   date: string
 }) {
   const [busy, setBusy] = useState(false)
@@ -22,6 +28,7 @@ export default function PaymentEditor({
   const [draft] = useState(() => crypto.randomUUID())
   const [cadence, setCadence] = useState('')
   const [renew, setRenew] = useState(item?.lead != null)
+  const [split, setSplit] = useState(false)
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
@@ -48,8 +55,19 @@ export default function PaymentEditor({
         item,
         cadence ? { cadence: cadence as Cadence, count: Number(fields.get('count')) } : undefined,
         draft,
+        split
+          ? {
+              person,
+              amount: minor(String(fields.get('share'))),
+              dueDate: String(fields.get('expected')),
+            }
+          : undefined,
       )
-    } catch {
+    } catch (err) {
+      if (err instanceof RangeError) {
+        setBusy(false)
+        return setError(err.message)
+      }
       setError('Couldn’t save. Check the dates and connection, then reopen if this payment changed.')
       setBusy(false)
     }
@@ -100,7 +118,7 @@ export default function PaymentEditor({
             <div className="money">
               <label>
                 Repeat
-                <select value={cadence} onChange={(e) => setCadence(e.target.value)}>
+                <select disabled={split} value={cadence} onChange={(e) => setCadence(e.target.value)}>
                   <option value="">Once</option>
                   {['weekly', 'monthly', 'yearly'].map((c) => (
                     <option key={c} value={c}>
@@ -134,7 +152,8 @@ export default function PaymentEditor({
             <span className="field">
               <input
                 name="amount"
-                required={incoming}
+                required={incoming || split}
+                readOnly={!!item?.linked}
                 type="number"
                 inputMode="decimal"
                 step="0.01"
@@ -148,12 +167,56 @@ export default function PaymentEditor({
           <label>
             Currency
             <select name="currency" defaultValue={item?.currency}>
-              {currencies.map((code) => (
+              {(item?.linked ? [item.currency] : currencies).map((code) => (
                 <option key={code}>{code}</option>
               ))}
             </select>
           </label>
         </div>
+        {!item && !incoming && !cadence && (
+          <label className="tick">
+            <input type="checkbox" checked={split} onChange={(e) => setSplit(e.target.checked)} />
+            Someone owes me a share
+          </label>
+        )}
+        {split && (
+          <>
+            <small>Enter the full bill above. Their share appears in People and stays private.</small>
+            <label>
+              Name
+              <span className="field">
+                <input name="person" maxLength={80} required />
+              </span>
+            </label>
+            <label>
+              Their share
+              <span className="field">
+                <input
+                  name="share"
+                  type="number"
+                  inputMode="decimal"
+                  required
+                  min=".01"
+                  step=".01"
+                  max="999999999.99"
+                />
+              </span>
+            </label>
+            <label>
+              Expected back on
+              <span className="field">
+                <input
+                  type="date"
+                  name="expected"
+                  defaultValue={date}
+                  required
+                  min="1900-01-01"
+                  max="9999-12-31"
+                />
+              </span>
+            </label>
+          </>
+        )}
         {!incoming && (
           <label className="tick">
             <input type="checkbox" checked={renew} onChange={(e) => setRenew(e.target.checked)} />
