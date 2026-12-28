@@ -11,13 +11,13 @@ export type Invite = {
 }
 
 export function useInvitations(uid?: string) {
-  const [invites, setInvites] = useState<Map<string, Invite>>(new Map())
+  const [invites, setInvites] = useState<Map<string, Invite> | null>()
   useEffect(() => {
     if (uid)
       return onSnapshot(
         collection(db!, 'confirmations', uid, 'bills'),
         (snap) => setInvites(new Map(snap.docs.map((d) => [d.id, d.data() as Invite]))),
-        () => setInvites(new Map()),
+        () => setInvites(null),
       )
   }, [uid])
   return invites

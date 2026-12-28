@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { configured, disable, enable, hasReminders } from '../../firebase/reminders'
 import Dialog from './Dialog'
+import { Pending } from './Loading'
 
 export default function ReminderSettings({ uid, close }: { uid?: string; close: () => void }) {
   const [enabled, setEnabled] = useState<boolean>()
@@ -42,6 +43,7 @@ export default function ReminderSettings({ uid, close }: { uid?: string; close: 
       ) : (
         <>
           {!configured && <p>Notifications haven’t been configured for this site.</p>}
+          {enabled === undefined && !error && <Pending>Checking reminder settings…</Pending>}
           {enabled !== undefined && (
             <p>
               {enabled

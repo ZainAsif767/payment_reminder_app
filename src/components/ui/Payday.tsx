@@ -6,6 +6,7 @@ import { offset } from '../../schedule'
 import { project, settlements, type Plan, type Trial } from '../../forecast'
 import { currencies, labelDate, type Payment } from '../../payments'
 import Dialog from './Dialog'
+import { PlanSkeleton } from './Loading'
 import './payday.css'
 
 export default function Payday({
@@ -82,7 +83,7 @@ export default function Payday({
         </p>
       )}
       {plan === undefined ? (
-        !error && <p>Loading your plan…</p>
+        !error && <PlanSkeleton />
       ) : !plan ? (
         <section className="cash">
           <h2>How much room do you have?</h2>

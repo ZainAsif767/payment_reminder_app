@@ -24,6 +24,7 @@ import { dayKey, labelDate, status, usePayments, type Payment } from '../../paym
 import { offset } from '../../schedule'
 import { prices } from '../../prices'
 import Payday from './Payday'
+import { Pending, WorkspaceSkeleton } from './Loading'
 import { Incoming, InviteControl } from './Confirmation'
 import Receipt from './Receipt'
 import { money, remaining } from '../../money'
@@ -214,7 +215,7 @@ export default function Dashboard({ user }: { user: User | null }) {
                     : 'Payments'}
             </h1>
             <p>
-              {people
+              {people && !failed && items
                 ? (Array.from(totals, ([c, n]) => money(n, c)).join(' + ') || 'Nothing') + ' outstanding'
                 : !user
                   ? 'Sample payments. Changes last until you leave or reload.'
@@ -248,7 +249,7 @@ export default function Dashboard({ user }: { user: User | null }) {
             Couldn’t load your payments. <button onClick={() => location.reload()}>Try again</button>
           </div>
         ) : !items ? (
-          <p role="status">Loading payments…</p>
+          <WorkspaceSkeleton view={view} />
         ) : view === 'Plan' ? null : (
           <div className={'workspace ' + (view === 'Calendar' ? 'by-date' : '')}>
             <section className="ledger" aria-label="Payment list">
@@ -344,7 +345,7 @@ export default function Dashboard({ user }: { user: User | null }) {
                         )}
                         <button className="summary" onClick={() => edit(item)}>
                           <strong>
-                            {invites.get(item.id)?.state === 'sent' && 'Sent · '}
+                            {invites?.get(item.id)?.state === 'sent' && 'Sent · '}
                             {item.person && item.person + ' · '}
                             {item.title}
                           </strong>
@@ -468,9 +469,16 @@ export default function Dashboard({ user }: { user: User | null }) {
             )
           }
         >
-          {user && (!modal.item.paid || invites.has(modal.item.id)) && (
-            <InviteControl uid={user.uid} item={modal.item} invite={invites.get(modal.item.id)} />
-          )}
+          {user &&
+            (invites === undefined ? (
+              <Pending>Checking shared confirmation…</Pending>
+            ) : invites === null ? (
+              <p role="alert">Couldn’t load shared confirmations.</p>
+            ) : (
+              (!modal.item.paid || invites.has(modal.item.id)) && (
+                <InviteControl uid={user.uid} item={modal.item} invite={invites.get(modal.item.id)} />
+              )
+            ))}
         </Receipt>
       )}
       {modal?.type === 'reminders' &&
@@ -513,7 +521,12 @@ export default function Dashboard({ user }: { user: User | null }) {
           </footer>
         </Dialog>
       )}
-      {notice && (
+      {busy && !modal && (
+        <div className="notice">
+          <Pending>Updating payment…</Pending>
+        </div>
+      )}
+      {!busy && notice && (
         <div className="notice" role="status">
           <CircleCheck />
           {notice}

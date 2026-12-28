@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
+import { Pending } from './Loading'
 
 export default function Dialog({
   title,
@@ -29,9 +30,13 @@ export default function Dialog({
     >
       <header>
         <h2 id="dialog-title">{title}</h2>
-        <button className="icon" type="button" aria-label="Close" onClick={close} disabled={busy}>
-          <X />
-        </button>
+        {busy ? (
+          <Pending>Working…</Pending>
+        ) : (
+          <button className="icon" type="button" aria-label="Close" onClick={close}>
+            <X />
+          </button>
+        )}
       </header>
       {children}
     </dialog>
