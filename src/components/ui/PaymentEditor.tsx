@@ -13,7 +13,9 @@ export default function PaymentEditor({
   save,
   date,
   incoming = false,
+  initialScan,
 }: {
+  initialScan?: ReturnType<typeof readBill>
   incoming?: boolean
   item?: Payment
   items: Payment[]
@@ -33,7 +35,7 @@ export default function PaymentEditor({
   const [cadence, setCadence] = useState('')
   const [renew, setRenew] = useState(item?.lead != null)
   const [split, setSplit] = useState(false)
-  const [scan, setScan] = useState<ReturnType<typeof readBill>>()
+  const [scan, setScan] = useState<ReturnType<typeof readBill> | undefined>(initialScan)
   const [reading, setReading] = useState(false)
   const picker = useRef<HTMLInputElement>(null)
   async function load(file: File) {

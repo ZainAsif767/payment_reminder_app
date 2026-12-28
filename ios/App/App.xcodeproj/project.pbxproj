@@ -20,11 +20,21 @@
 		9575E845302683A8004C1ED7 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E844302683A6004C1ED7 /* App.swift */; };
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
+		BF716BA96C3AB836CD377213 /* ShareController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1994C54DABD06C887469705 /* ShareController.swift */; };
+		C17ABBCD89C308DACC60AFA3 /* BillShare.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 41604AFD189162391F94B749 /* BillShare.appex */; };
 		C603CF44877BBAAA98739818 /* Identity.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCD7DF42880DA30F3100A54B /* Identity.swift */; };
 		F9C8A936F0D6E2B15A3616F9 /* DuewiseWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = F18ED12A72758F1C66B2FB04 /* DuewiseWidget.appex */; };
+		F9DE8BBE085A68D375D3FDA0 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A14B5BD0F06C6EEAC90D075C /* Foundation.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		9B8CC065917E98211239DBFC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C556B0515EA6BAAA482495F0;
+			remoteInfo = BillShare;
+		};
 		C552858E143E76A3D902D7E0 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
@@ -42,6 +52,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				F9C8A936F0D6E2B15A3616F9 /* DuewiseWidget.appex in Embed App Extensions */,
+				C17ABBCD89C308DACC60AFA3 /* BillShare.appex in Embed App Extensions */,
 			);
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -51,6 +62,8 @@
 /* Begin PBXFileReference section */
 		035516D10C128103EB179EE3 /* Review.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Review.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
+		31AE68F085DF676F856F7392 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		41604AFD189162391F94B749 /* BillShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BillShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		4763E4A76CF9C54722E70D86 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -59,16 +72,26 @@
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		7F03DECF1F00C5FC879EE145 /* Share.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Share.entitlements; sourceTree = "<group>"; };
 		9575E844302683A6004C1ED7 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		9575E846302683BC004C1ED7 /* CapacitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		A14B5BD0F06C6EEAC90D075C /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		CCD7DF42880DA30F3100A54B /* Identity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Identity.swift; sourceTree = "<group>"; };
+		D1994C54DABD06C887469705 /* ShareController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareController.swift; sourceTree = "<group>"; };
 		E8BF693FC5A106CDADDF7799 /* Widget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
 		F18ED12A72758F1C66B2FB04 /* DuewiseWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DuewiseWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		45AABDC0CABE8F276981759E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F9DE8BBE085A68D375D3FDA0 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3011FED79650016851F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -96,6 +119,7 @@
 				504EC3051FED79650016851F /* Products */,
 				CF30CD0B2B8A3466BE07ECDC /* Frameworks */,
 				7348E60F9B45BF966B4CA5C8 /* DuewiseWidget */,
+				8A52B9AD2E12703FA86D7CD7 /* BillShare */,
 			);
 			sourceTree = "<group>";
 		};
@@ -104,6 +128,7 @@
 			children = (
 				504EC3041FED79650016851F /* App.app */,
 				F18ED12A72758F1C66B2FB04 /* DuewiseWidget.appex */,
+				41604AFD189162391F94B749 /* BillShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -135,6 +160,17 @@
 			);
 			name = DuewiseWidget;
 			path = DuewiseWidget;
+			sourceTree = "<group>";
+		};
+		8A52B9AD2E12703FA86D7CD7 /* BillShare */ = {
+			isa = PBXGroup;
+			children = (
+				D1994C54DABD06C887469705 /* ShareController.swift */,
+				31AE68F085DF676F856F7392 /* Info.plist */,
+				7F03DECF1F00C5FC879EE145 /* Share.entitlements */,
+			);
+			name = BillShare;
+			path = BillShare;
 			sourceTree = "<group>";
 		};
 		CF30CD0B2B8A3466BE07ECDC /* Frameworks */ = {
@@ -186,6 +222,7 @@
 			);
 			dependencies = (
 				E4A11F9B6C0E2C8788D8CF40 /* PBXTargetDependency */,
+				1D8EFB5FD785F27A8E08D33A /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -195,6 +232,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		C556B0515EA6BAAA482495F0 /* BillShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1BBD2A238D6611099C9A9E51 /* Build configuration list for PBXNativeTarget "BillShare" */;
+			buildPhases = (
+				404FC071A0F4838B9E1E6FDC /* Sources */,
+				45AABDC0CABE8F276981759E /* Frameworks */,
+				6E98B509E44604012F4E5B42 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BillShare;
+			productName = BillShare;
+			productReference = 41604AFD189162391F94B749 /* BillShare.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -231,6 +285,7 @@
 			targets = (
 				504EC3031FED79650016851F /* App */,
 				2EFD1B7D10E5B85BF1104B6F /* DuewiseWidget */,
+				C556B0515EA6BAAA482495F0 /* BillShare */,
 			);
 		};
 /* End PBXProject section */
@@ -248,6 +303,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6E98B509E44604012F4E5B42 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A11E0D2AC9DB4F344393F474 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -258,6 +320,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		404FC071A0F4838B9E1E6FDC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF716BA96C3AB836CD377213 /* ShareController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3001FED79650016851F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -281,6 +351,12 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		1D8EFB5FD785F27A8E08D33A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = BillShare;
+			target = C556B0515EA6BAAA482495F0 /* BillShare */;
+			targetProxy = 9B8CC065917E98211239DBFC /* PBXContainerItemProxy */;
+		};
 		E4A11F9B6C0E2C8788D8CF40 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = DuewiseWidget;
@@ -475,6 +551,26 @@
 			};
 			name = Release;
 		};
+		6772F66FCB848D6DB211F752 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = BillShare/Share.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BillShare/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zainasif.duewise.share;
+				PRODUCT_NAME = BillShare;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		B39BE2D9AC6D1B9F8CF2285F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -495,9 +591,39 @@
 			};
 			name = Debug;
 		};
+		D7410249FF41F2A50080F828 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = BillShare/Share.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BillShare/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zainasif.duewise.share;
+				PRODUCT_NAME = BillShare;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		1BBD2A238D6611099C9A9E51 /* Build configuration list for PBXNativeTarget "BillShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D7410249FF41F2A50080F828 /* Release */,
+				6772F66FCB848D6DB211F752 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

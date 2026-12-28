@@ -30,6 +30,8 @@ import { money, remaining } from '../../money'
 import Brand from './Brand'
 import Calendar from './Calendar'
 import Dialog from './Dialog'
+import SharedImage from './SharedImage'
+import type { readBill } from '../../bill'
 import PaymentEditor from './PaymentEditor'
 import { native, useAlerts, clearAlerts } from '../../localAlerts'
 import PhoneReminders from './PhoneReminders'
@@ -39,7 +41,7 @@ import './dashboard.css'
 const filters = ['All', 'Due now', 'Upcoming', 'Paid'] as const
 type Filter = (typeof filters)[number]
 type Modal =
-  | { type: 'editor'; item?: Payment }
+  | { type: 'editor'; item?: Payment; scan?: ReturnType<typeof readBill> }
   | { type: 'receipt'; item: Payment }
   | { type: 'delete'; item: Payment }
   | { type: 'reminders' | 'logout' }
@@ -168,6 +170,14 @@ export default function Dashboard({ user }: { user: User | null }) {
       </header>
       <main className="wrap">
         {user && <Incoming user={user} />}
+        {native && (
+          <SharedImage
+            review={(scan) => {
+              setView('Today')
+              setModal({ type: 'editor', scan })
+            }}
+          />
+        )}
         <nav className="views" aria-label="Workspace">
           {(['Today', 'Plan', 'People', 'Calendar'] as const).map((key) => (
             <button
@@ -430,6 +440,7 @@ export default function Dashboard({ user }: { user: User | null }) {
       </main>
       {modal?.type === 'editor' && (
         <PaymentEditor
+          initialScan={modal.scan}
           items={all}
           incoming={people && !modal.item}
           item={modal.item}
