@@ -1,6 +1,10 @@
+import { examples } from './demo'
 import { useEffect, useState } from 'react'
-import { addDoc, collection, deleteDoc, doc, onSnapshot, updateDoc } from 'firebase/firestore'
+import { collection, doc, onSnapshot, runTransaction, type DocumentData } from 'firebase/firestore'
 import { db } from './firebase/database'
+
+import { split, type Share, receive } from './money'
+import { dates, type Cadence, type Repeat } from './schedule'
 
 export const currencies = ['USD', 'EUR', 'GBP', 'PKR', 'INR', 'CAD', 'AUD']
 export interface Payment {
@@ -11,6 +15,14 @@ export interface Payment {
   paid: boolean
   amount: number | null // minor units
   currency: string
+  linked?: string
+  person?: string
+  received?: number
+  promised?: string
+  lead?: number
+  manage?: string
+  series?: string
+  cadence?: Cadence
 }
 export type Details = Omit<Payment, 'id'>
 
@@ -41,30 +53,19 @@ export function status(item: Payment, today: string) {
         : 'Upcoming'
 }
 
-function samples(): Payment[] {
-  const now = new Date()
-  const rows: [string, string, number, number, boolean][] = [
-    ['Electricity bill', 'Apartment utilities', 8240, -2, false],
-    ['Internet', 'Home broadband', 5999, 0, false],
-    ['Studio rent', 'Monthly lease', 125000, 3, false],
-    ['Gym membership', 'Fitness club', 4500, 6, false],
-    ['Car insurance', 'Quarterly premium', 31800, 12, false],
-    ['Music subscription', 'Family plan', 1699, -5, true],
-    ['Phone bill', 'Mobile plan', 2800, -8, true],
-  ]
-  return rows.map(([title, description, amount, days, paid]) => ({
-    id: title,
-    title,
-    description,
-    amount,
-    currency: 'USD',
-    paid,
-    dueDate: dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days)),
-  }))
+function unpack(data: DocumentData, id: string): Payment {
+  return { ...data, id, dueDate: data.dueDate.toDate().toISOString().slice(0, 10) } as Payment
+}
+
+function equal(a: Payment, b: Payment) {
+  return (
+    Object.keys(a).length === Object.keys(b).length &&
+    (Object.keys(a) as (keyof Payment)[]).every((k) => a[k] === b[k])
+  )
 }
 
 export function usePayments(uid?: string) {
-  const [items, setItems] = useState<Payment[] | null>(() => (uid ? null : samples()))
+  const [items, setItems] = useState<Payment[] | null>(() => (uid ? null : examples(dayKey())))
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
@@ -74,12 +75,7 @@ export function usePayments(uid?: string) {
       (snapshot) => {
         setItems(
           snapshot.docs.map((record) => {
-            const data = record.data()
-            return {
-              ...data,
-              id: record.id,
-              dueDate: data.dueDate.toDate().toISOString().slice(0, 10),
-            } as Payment
+            return unpack(record.data(), record.id)
           }),
         )
       },
@@ -87,31 +83,78 @@ export function usePayments(uid?: string) {
     )
   }, [uid])
 
-  async function save(details: Details, id?: string) {
+  // Atomically create a schedule or update exactly the version the user saw.
+  // Stable IDs make retries harmless even if the first acknowledgement was lost.
+  async function commit(next: Payment[], previous?: Payment) {
     if (!uid) {
-      const next = { ...details, id: id ?? crypto.randomUUID() }
-      setItems((rows) => [...(rows ?? []).filter((item) => item.id !== id), next])
+      setItems((rows) => [
+        ...(rows ?? []).filter((row) => row.id !== previous?.id && !next.some((p) => p.id === row.id)),
+        ...next,
+      ])
       return
     }
     const payments = collection(db!, 'accounts', uid, 'payments')
-    const data = { ...details, dueDate: new Date(details.dueDate) }
-    if (id) await updateDoc(doc(payments, id), data)
-    else await addDoc(payments, data)
-  }
-
-  async function change(id: string, paid?: boolean) {
-    if (!uid) {
-      setItems((rows) =>
-        paid === undefined
-          ? (rows ?? []).filter((item) => item.id !== id)
-          : (rows ?? []).map((item) => (item.id === id ? { ...item, paid } : item)),
+    await runTransaction(db!, async (tx) => {
+      const records = await Promise.all(
+        (previous ? [previous] : next).map((row) => tx.get(doc(payments, row.id))),
       )
-      return
-    }
-    const ref = doc(db!, 'accounts', uid, 'payments', id)
-    if (paid === undefined) await deleteDoc(ref)
-    else await updateDoc(ref, { paid })
+      if (previous) {
+        const old = records[0].data()
+        if (!old || !equal(previous, unpack(old, previous.id))) throw Error('Changed elsewhere')
+        if (previous.person) {
+          const ref = doc(db!, 'confirmations', uid, 'bills', previous.id)
+          const invitation = await tx.get(ref)
+          if (invitation.exists()) {
+            if (!next.length || invitation.data().expires.toMillis() <= Date.now()) tx.delete(ref)
+            else if (previous.received !== next[0].received)
+              tx.update(ref, {
+                state: next[0].paid ? 'received' : 'open',
+                amount: next[0].amount! - next[0].received!,
+              })
+          }
+        }
+        if (!next.length) tx.delete(records[0].ref)
+      } else if (records.some((r) => r.exists())) {
+        if (records.every((r, i) => r.exists() && equal(next[i], unpack(r.data()!, r.id)))) return
+        throw Error('Already saved')
+      }
+      for (const { id, ...data } of next)
+        tx.set(doc(payments, id), { ...data, dueDate: new Date(data.dueDate) })
+    })
   }
 
-  return { items, failed, save, change }
+  async function save(
+    details: Details,
+    previous?: Payment,
+    repeat?: Repeat,
+    draft = crypto.randomUUID() as string,
+    share?: Share,
+  ) {
+    if (previous) {
+      const edited = { ...previous, ...details }
+      if (details.lead == null) delete edited.lead
+      if (!details.manage) delete edited.manage
+      return commit([edited], previous)
+    }
+    if (share) return commit(split({ ...details, id: draft + '-0' }, share))
+    const days = repeat ? dates(details.dueDate, repeat) : [details.dueDate]
+    return commit(
+      days.map((dueDate, i) => ({
+        ...details,
+        dueDate,
+        paid: i === 0 && details.paid,
+        id: draft + '-' + i,
+        ...(repeat ? { series: draft, cadence: repeat.cadence } : {}),
+      })),
+    )
+  }
+
+  async function change(item: Payment, paid?: boolean) {
+    return commit(paid === undefined ? [] : [{ ...item, paid }], item)
+  }
+
+  async function record(item: Payment, cents: number) {
+    return commit([receive(item, cents)], item)
+  }
+  return { items, failed, save, change, record }
 }

@@ -1,10 +1,21 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { onAuthStateChanged, type User } from 'firebase/auth'
+import { clearWidget } from './widget'
+import { clearAlerts } from './localAlerts'
 import { backend } from './firebase/firebase'
 import AuthPage from './components/ui/AuthPage'
 import './App.css'
 
+const confirmation = new URLSearchParams(location.search).get('confirm')
+if (confirmation && /^[a-zA-Z0-9_-]{1,128}\/[a-zA-Z0-9_-]{1,100}$/.test(confirmation)) {
+  try {
+    sessionStorage.setItem('duewise.invite', confirmation)
+  } catch {
+    /* Private browsing may block storage. */
+  }
+}
+const Account = lazy(() => import('./components/ui/Account'))
 const Dashboard = lazy(() => import('./components/ui/Dashboard'))
 const loading = (
   <main className="loading" role="status">
@@ -24,11 +35,21 @@ export default function App() {
     if (backend) return onAuthStateChanged(backend.auth, setUser, () => setUser(null))
   }, [])
 
+  useEffect(() => {
+    if (user === null) {
+      clearWidget()
+      void clearAlerts().catch(() => undefined)
+    }
+  }, [user])
   if (user === undefined) return loading
-  const home = <Navigate replace to={user ? '/dashboard' : '/signin'} />
+  const home = (
+    <Navigate replace to={user ? '/dashboard' : import.meta.env.MODE === 'demo' ? '/demo' : '/signin'} />
+  )
   return (
     <Suspense fallback={loading}>
       <Routes>
+        <Route path="/privacy" element={<Account user={user} privacy />} />
+        <Route path="/delete-account" element={<Account user={user} />} />
         <Route path="/signin" element={user ? home : <AuthPage key="signin" mode="signin" />} />
         <Route path="/signup" element={user ? home : <AuthPage key="signup" mode="signup" />} />
         <Route path="/resetpassword" element={user ? home : <AuthPage key="reset" mode="reset" />} />

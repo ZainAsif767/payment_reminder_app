@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { deviceLogin, googleEnabled, appleEnabled } from '../../firebase/nativeIdentity'
+import { Capacitor } from '@capacitor/core'
 import { Link } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -91,7 +93,7 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
   const reset = mode === 'reset'
   const [heading, subline, action] = copy[mode]
 
-  async function authenticate(form?: FormData) {
+  async function authenticate(form?: FormData, apple = false) {
     if (!backend) {
       setError('Account access needs Firebase configuration. Try the demo to explore Duewise.')
       return
@@ -101,7 +103,8 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
     setError('')
     try {
       if (!form) {
-        await signInWithPopup(auth, new GoogleAuthProvider())
+        if (Capacitor.isNativePlatform()) await deviceLogin(auth, apple)
+        else await signInWithPopup(auth, new GoogleAuthProvider())
         return
       }
       const email = String(form.get('email')).trim()
@@ -124,7 +127,12 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
         setError('Too many attempts. Wait a few minutes and try again.')
       else if (code === 'auth/network-request-failed')
         setError('Check your internet connection and try again.')
-      else if (!form) setError('Google sign-in didn’t finish. Allow pop-ups and try again.')
+      else if (!form)
+        setError(
+          Capacitor.isNativePlatform()
+            ? 'Sign-in didn’t finish. Try again.'
+            : 'Google sign-in didn’t finish. Allow pop-ups and try again.',
+        )
       else if (reset) setError('Couldn’t request a reset link. Check your email address and try again.')
       else if (signup)
         setError(
@@ -225,13 +233,25 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
                   {busy ? 'Please wait…' : action} <ArrowRight />
                 </button>
               </form>
-              {!reset && (
+              {!reset && (googleEnabled || appleEnabled) && (
                 <>
                   <div className="divider">or</div>
-                  <button className="secondary google" disabled={busy} onClick={() => authenticate()}>
-                    <img src={google} width="21" height="21" alt="" />
-                    Continue with Google
-                  </button>
+                  {appleEnabled && (
+                    <button
+                      className="primary google"
+                      style={{ background: 'black' }}
+                      disabled={busy}
+                      onClick={() => authenticate(undefined, true)}
+                    >
+                       Sign in with Apple
+                    </button>
+                  )}
+                  {googleEnabled && (
+                    <button className="secondary google" disabled={busy} onClick={() => authenticate()}>
+                      <img src={google} width="21" height="21" alt="" />
+                      Continue with Google
+                    </button>
+                  )}
                 </>
               )}
             </>
@@ -249,6 +269,9 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
               </>
             )}
           </p>
+          <Link className="privacy-link" to="/privacy">
+            Privacy
+          </Link>
         </div>
       </section>
     </main>

@@ -127,3 +127,52 @@ dialog label span:not(.field) { color: var(--muted); font-weight: 420 }
   .overview h1 { font-size: 31px }
   .calendar-body { padding-inline: 12px }
 }
+.agenda { display: grid; gap: 18px; min-width: 0 }
+.decisions { background: #fff2de; border-radius: 20px; padding: 18px 22px; overflow-wrap: anywhere }
+.dashboard .decisions h2 { font-size: 18px; margin-bottom: 6px }
+.decisions button { display: grid; text-align: left; justify-content: stretch; padding: 8px 0; gap: 0; width: 100% }
+.decisions span { font-size: 14px; color: #84491a }
+dialog select { width: 100% }
+dialog small { color: var(--muted) }
+.views { display:flex; gap:24px; margin-top:24px; border-bottom:1px solid var(--line) }
+.views button { font-size:15px; padding-block:12px; border-bottom:3px solid transparent; color:var(--muted) }
+.views [aria-current] { color:var(--green); border-color:var(--green) }
+.dashboard .overview { margin-top:28px }
+.avatar { background:var(--mist); color:var(--green); border-radius:50%; width:28px; height:28px; text-transform:uppercase }
+dialog details { border-top:1px solid var(--line); margin-top:16px }
+summary { cursor:pointer; padding:14px 0; font-weight:600 }
+.by-date .agenda { grid-row:1; grid-column:1 }
+.by-date { grid-template-columns:minmax(310px,370px) minmax(0,1fr) }
+@media(max-width:960px) { .by-date { grid-template-columns:1fr } .views { justify-content:space-between; gap:8px } }
+.bar { padding-top:var(--safe-area-inset-top,env(safe-area-inset-top)) }
+.views svg { width:18px }
+.views button { gap:7px }
+dialog { max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overscroll-behavior:contain }
+@media(max-width:700px) {
+ .dashboard { padding-bottom:calc(70px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom))) }
+ .views { position:fixed; z-index:3; inset:auto 0 0; margin:0; padding:5px 3% calc(4px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom))); background:#fffe; backdrop-filter:blur(18px); border-top:1px solid var(--line); box-shadow:0 -6px 22px #123c2208 }
+ .views button { flex:1; flex-direction:column; gap:4px; font-size:12px; padding:8px 0; border:0; border-radius:14px }
+ .views [aria-current] { background:var(--mist) }
+ .views svg { width:21px; height:21px }
+ .notice { z-index:4; bottom:calc(85px + env(safe-area-inset-bottom)); max-width:90% }
+ .dashboard .icon { min-width:40px; min-height:42px }
+ .dashboard input,.dashboard select,.dashboard textarea { font-size:16px }
+ .ledger .field input { font-size:14px }
+ .dashboard .agenda { grid-row:auto }
+ .dashboard .by-date .agenda { grid-row:1 }
+ .by-date .decisions { order:1 }
+ .dashboard .overview h1 { font-size:clamp(25px,7.4vw,36px) }
+}
+.scanner { background:var(--mist); border-radius:14px; padding:12px 15px; margin-bottom:15px; display:grid; gap:4px; overflow-wrap:anywhere }
+.scanner button { justify-content:flex-start; color:var(--green); min-height:34px }
+.scanner strong { color:#903710; font-size:14px }
+.sample-plan { width:100%; display:grid; justify-items:start; justify-content:start; text-align:left; padding:32px; margin:0 0 24px; border-radius:22px; background:linear-gradient(90deg,#e6f2e9 0%,#e6f2e9 42%,#e6f2e900 72%),url('/hills.webp') right 24%/60% auto no-repeat; gap:9px }
+.sample-plan strong { font:550 clamp(26px,3.3vw,38px)/1.06 var(--serif); letter-spacing:-.04em }
+.sample-plan span { color:var(--green); font-size:15px }
+.sample-plan:hover span { text-decoration:underline; text-underline-offset:3px }
+.dashboard:has(.sample-plan) .calendar img { display:none }
+@media(max-width:700px){
+ .sample-plan { padding:20px; background-size:100%,auto 100%; background-position:center,right -46px center; background-image:linear-gradient(90deg,#e6f2e9 0%,#e6f2e9 44%,#e6f2e900 74%),url('/hills.webp'); margin-bottom:16px }
+ .sample-plan strong { max-width:160px }
+ .sample-plan span { font-size:13px }
+}
