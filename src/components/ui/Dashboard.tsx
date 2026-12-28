@@ -199,7 +199,7 @@ export default function Dashboard({ user }: { user: User | null }) {
                           disabled={busy}
                           onClick={() =>
                             perform(
-                              () => change(item.id, !item.paid),
+                              () => change(item, !item.paid),
                               item.paid ? 'Marked as unpaid' : 'Marked as paid',
                               false,
                             )
@@ -210,7 +210,7 @@ export default function Dashboard({ user }: { user: User | null }) {
                         <button className="summary" onClick={() => setModal({ type: 'editor', item })}>
                           <strong>{item.title}</strong>
                           <span>
-                            {labelDate(item.dueDate)}
+                            {labelDate(item.dueDate)} {item.cadence && ' · ' + item.cadence}
                             {item.description && ' · ' + item.description}
                           </span>
                         </button>
@@ -255,11 +255,13 @@ export default function Dashboard({ user }: { user: User | null }) {
           item={modal.item}
           close={close}
           date={date || today}
-          save={async (details, id) => {
-            await save(details, id)
+          save={async (details, id, repeat, draft) => {
+            await save(details, id, repeat, draft)
             selectDay('')
             close()
-            setNotice(id ? 'Payment updated' : 'Payment added')
+            setNotice(
+              id ? 'Payment updated' : repeat ? repeat.count + ' payments scheduled' : 'Payment added',
+            )
           }}
         />
       )}
@@ -286,7 +288,7 @@ export default function Dashboard({ user }: { user: User | null }) {
               <button
                 className="danger"
                 disabled={busy}
-                onClick={() => perform(() => change(modal.item.id), 'Payment deleted')}
+                onClick={() => perform(() => change(modal.item), 'Payment deleted')}
               >
                 Delete payment
               </button>

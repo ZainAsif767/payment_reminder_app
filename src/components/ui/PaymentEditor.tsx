@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { currencies, type Details, type Payment } from '../../payments'
+import { type Repeat, type Cadence } from '../../schedule'
 import Dialog from './Dialog'
 
 export default function PaymentEditor({
@@ -10,11 +11,13 @@ export default function PaymentEditor({
 }: {
   item?: Payment
   close: () => void
-  save: (details: Details, id?: string) => Promise<void>
+  save: (details: Details, item?: Payment, repeat?: Repeat, draft?: string) => Promise<void>
   date: string
 }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [draft] = useState(() => crypto.randomUUID())
+  const [cadence, setCadence] = useState('')
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
@@ -32,10 +35,12 @@ export default function PaymentEditor({
           amount: value ? Math.round(Number(value) * 100) : null,
           currency: String(fields.get('currency')),
         },
-        item?.id,
+        item,
+        cadence ? { cadence: cadence as Cadence, count: Number(fields.get('count')) } : undefined,
+        draft,
       )
     } catch {
-      setError('Couldn’t save this payment. Check your connection and try again.')
+      setError('Couldn’t save. Check the dates and connection, then reopen if this payment changed.')
       setBusy(false)
     }
   }
@@ -68,6 +73,38 @@ export default function PaymentEditor({
             />
           </span>
         </label>
+        {!item ? (
+          <div className="money">
+            <label>
+              Repeat
+              <select value={cadence} onChange={(e) => setCadence(e.target.value)}>
+                <option value="">Once</option>
+                {['weekly', 'monthly', 'yearly'].map((c) => (
+                  <option key={c} value={c}>
+                    {c[0].toUpperCase() + c.slice(1)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {cadence && (
+              <label>
+                Total payments
+                <span className="field">
+                  <input
+                    type="number"
+                    name="count"
+                    min={2}
+                    max={52}
+                    required
+                    defaultValue={cadence === 'yearly' ? 2 : 12}
+                  />
+                </span>
+              </label>
+            )}
+          </div>
+        ) : (
+          item.series && <small>Editing this {item.cadence} occurrence only.</small>
+        )}
         <div className="money">
           <label>
             Amount <span>(optional)</span>
@@ -104,7 +141,8 @@ export default function PaymentEditor({
           />
         </label>
         <label className="tick">
-          <input type="checkbox" name="paid" defaultChecked={item?.paid} /> Already paid
+          <input type="checkbox" name="paid" defaultChecked={item?.paid} /> Already paid{' '}
+          {cadence && '(first payment only)'}
         </label>
         {error && (
           <p className="error" role="alert">
