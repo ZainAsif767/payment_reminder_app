@@ -90,7 +90,33 @@ input::placeholder, textarea::placeholder { color: #818b86; opacity: 1 }
 }
 .byline svg { width: 14px; height: 14px }
 .byline:hover, .byline:focus-visible { color: var(--green) }
-.loading { display: grid; place-items: center; min-height: 100svh; color: var(--green) }
+.loading {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  min-height: 100svh;
+  background: #f7f9f6;
+  color: var(--green);
+  font-weight: 600;
+}
+.loading::before {
+  content: '';
+  width: 54px;
+  height: 54px;
+  background: url('/duewise.svg') center/contain no-repeat;
+  transform-origin: 50% 18%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading::before { animation: ring 1.6s ease-in-out .18s 3 }
+}
+@keyframes ring {
+  12% { transform: rotate(22deg) }
+  24% { transform: rotate(-7deg) }
+  36% { transform: rotate(9deg) }
+  48% { transform: rotate(-2deg) }
+  60% { transform: rotate(0) }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important }
 }
