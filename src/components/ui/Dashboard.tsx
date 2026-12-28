@@ -6,6 +6,7 @@ import { backend } from '../../firebase/firebase'
 import { removeBrowserToken } from '../../firebase/reminders'
 import { dayKey, labelDate, status, usePayments, type Payment } from '../../payments'
 import { offset } from '../../schedule'
+import { prices } from '../../prices'
 import Payday from './Payday'
 import Receipt from './Receipt'
 import { money, remaining } from '../../money'
@@ -110,6 +111,7 @@ export default function Dashboard({ user }: { user: User | null }) {
         Number(a.paid) - Number(b.paid) || (a.paid ? -1 : 1) * a.dueDate.localeCompare(b.dueDate),
     )
   const due = rows.filter((item) => matches(item, 'Due now')).length
+  const changes = prices(rows)
   const decisions = rows
     .filter(
       (p) =>
@@ -323,6 +325,31 @@ export default function Dashboard({ user }: { user: User | null }) {
               )}
             </section>
             <aside className="agenda">
+              {changes.length > 0 && (
+                <section className="decisions">
+                  <h2>Price check</h2>
+                  {changes.map(({ next, annual, change, low, high, deadline }) => (
+                    <button key={next.id} onClick={() => edit(next)}>
+                      <strong>
+                        {next.title} · {change > 0 ? '+' : ''}
+                        {money(change, next.currency)}
+                      </strong>
+                      <span>
+                        {high !== low
+                          ? 'Recent range ' +
+                            money(low, next.currency) +
+                            ' – ' +
+                            money(high, next.currency)
+                          : 'Estimated ' +
+                            money(Math.abs(annual), next.currency) +
+                            (annual > 0 ? ' more' : ' less') +
+                            ' per year if unchanged'}
+                      </span>
+                      <span>Review by {labelDate(deadline)}</span>
+                    </button>
+                  ))}
+                </section>
+              )}
               {decisions.length > 0 && (
                 <section className="decisions">
                   <h2>Renewals to review</h2>
