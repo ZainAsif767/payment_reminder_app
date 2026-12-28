@@ -81,3 +81,9 @@ test('reject invalid fields, token listing and legacy collection access', async 
     await assertFails(setDoc(doc(owner, name + '/one'), payment))
   }
 })
+test('a recurrence requires a bounded identifier and known cadence', async () => {
+  const ref = doc(owner, path)
+  await assertSucceeds(setDoc(ref, { ...payment, series: 'a-1', cadence: 'monthly' }))
+  await assertFails(updateDoc(ref, { cadence: 'invalid' }))
+  await assertFails(updateDoc(ref, { series: '../escape' }))
+})
