@@ -124,6 +124,18 @@ export function usePayments(uid?: string) {
       if (previous) {
         const old = records[0].data()
         if (!old || !equal(previous, unpack(old, previous.id))) throw Error('Changed elsewhere')
+        if (previous.person) {
+          const ref = doc(db!, 'confirmations', uid, 'bills', previous.id)
+          const invitation = await tx.get(ref)
+          if (invitation.exists()) {
+            if (!next.length || invitation.data().expires.toMillis() <= Date.now()) tx.delete(ref)
+            else if (previous.received !== next[0].received)
+              tx.update(ref, {
+                state: next[0].paid ? 'received' : 'open',
+                amount: next[0].amount! - next[0].received!,
+              })
+          }
+        }
         if (!next.length) tx.delete(records[0].ref)
       } else if (records.some((r) => r.exists())) {
         if (records.every((r, i) => r.exists() && equal(next[i], unpack(r.data()!, r.id)))) return

@@ -110,3 +110,34 @@ test('cash snapshots are private and bounded', async () => {
   await assertFails(getDoc(doc(other, ref)))
   await assertFails(setDoc(doc(guest, ref), data))
 })
+test('one verified recipient may report sent but cannot read other bills or settle a debt', async () => {
+  const ref = 'confirmations/alice/bills/one'
+  const recipient = env
+    .authenticatedContext('sam', { email: 'sam@test.net', email_verified: true })
+    .firestore()
+  const unverified = env
+    .authenticatedContext('evil', { email: 'sam@test.net', email_verified: false })
+    .firestore()
+  const data = {
+    title: payment.title,
+    currency: 'USD',
+    amount: 100,
+    state: 'open',
+    email: 'sam@test.net',
+    expires: new Date(Date.now() + 3600000),
+  }
+  await setDoc(doc(owner, path), { ...payment, person: 'Sam', amount: 120, received: 20 })
+  await assertFails(setDoc(doc(owner, ref), { ...data, amount: 120 }))
+  await assertFails(setDoc(doc(owner, ref), { ...data, expires: new Date(Date.now() + 864000000) }))
+  await assertSucceeds(setDoc(doc(owner, ref), data))
+  for (const client of [unverified, other, guest]) await assertFails(getDoc(doc(client, ref)))
+  await assertSucceeds(getDoc(doc(recipient, ref)))
+  await assertFails(getDoc(doc(recipient, path)))
+  await assertFails(getDocs(collection(recipient, 'confirmations/alice/bills')))
+  await assertFails(updateDoc(doc(recipient, ref), { state: 'received' }))
+  await assertFails(updateDoc(doc(recipient, ref), { state: 'sent', amount: 200 }))
+  await assertSucceeds(updateDoc(doc(recipient, ref), { state: 'sent' }))
+  await assertSucceeds(updateDoc(doc(owner, ref), { state: 'disputed' }))
+  await assertSucceeds(deleteDoc(doc(owner, ref)))
+  await assertFails(getDoc(doc(recipient, ref)))
+})

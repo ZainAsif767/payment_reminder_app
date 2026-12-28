@@ -5,6 +5,14 @@ import { backend } from './firebase/firebase'
 import AuthPage from './components/ui/AuthPage'
 import './App.css'
 
+const confirmation = new URLSearchParams(location.search).get('confirm')
+if (confirmation && /^[a-zA-Z0-9_-]{1,128}\/[a-zA-Z0-9_-]{1,100}$/.test(confirmation)) {
+  try {
+    sessionStorage.setItem('duewise.invite', confirmation)
+  } catch {
+    /* Private browsing may block storage. */
+  }
+}
 const Dashboard = lazy(() => import('./components/ui/Dashboard'))
 const loading = (
   <main className="loading" role="status">

@@ -7,7 +7,9 @@ export default function Receipt({
   close,
   record,
   reschedule,
+  children,
 }: {
+  children?: React.ReactNode
   item: Payment
   close: () => void
   record: (amount: number) => Promise<void>
@@ -34,6 +36,7 @@ export default function Receipt({
         <br />
         Originally due {labelDate(item.promised ?? item.dueDate)}
       </p>
+      {children}
       {!item.paid && (
         <>
           <form
