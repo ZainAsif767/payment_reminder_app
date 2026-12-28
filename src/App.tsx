@@ -15,6 +15,7 @@ if (confirmation && /^[a-zA-Z0-9_-]{1,128}\/[a-zA-Z0-9_-]{1,100}$/.test(confirma
     /* Private browsing may block storage. */
   }
 }
+const Account = lazy(() => import('./components/ui/Account'))
 const Dashboard = lazy(() => import('./components/ui/Dashboard'))
 const loading = (
   <main className="loading" role="status">
@@ -47,6 +48,8 @@ export default function App() {
   return (
     <Suspense fallback={loading}>
       <Routes>
+        <Route path="/privacy" element={<Account user={user} privacy />} />
+        <Route path="/delete-account" element={<Account user={user} />} />
         <Route path="/signin" element={user ? home : <AuthPage key="signin" mode="signin" />} />
         <Route path="/signup" element={user ? home : <AuthPage key="signup" mode="signup" />} />
         <Route path="/resetpassword" element={user ? home : <AuthPage key="reset" mode="reset" />} />

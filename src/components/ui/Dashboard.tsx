@@ -2,7 +2,7 @@ import { useInvitations } from '../../invitations'
 import { useWidget } from '../../widget'
 import { useCallback, useEffect, useState } from 'react'
 import { signOut, type User } from 'firebase/auth'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Wallet,
   CalendarDays,
@@ -397,6 +397,11 @@ export default function Dashboard({ user }: { user: User | null }) {
               <Calendar items={rows} date={date} choose={selectDay} today={today} />
             </aside>
           </div>
+        )}
+        {user && (
+          <Link className="privacy-link" to="/privacy">
+            Privacy
+          </Link>
         )}
       </main>
       {modal?.type === 'editor' && (

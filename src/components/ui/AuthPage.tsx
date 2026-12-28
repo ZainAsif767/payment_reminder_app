@@ -269,6 +269,9 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
               </>
             )}
           </p>
+          <Link className="privacy-link" to="/privacy">
+            Privacy
+          </Link>
         </div>
       </section>
     </main>
