@@ -16,6 +16,5 @@
 .timeline p { margin-top:20px }
 @media(max-width:800px){.payday{grid-template-columns:minmax(0,1fr);gap:16px}.cash h3{margin-top:24px}.cash header{gap:8px}}
 .payday .trial { background:#e6f0e7; padding:22px; margin-top:18px; display:grid; gap:14px }
-.trial button { color:var(--green); text-decoration:underline; text-underline-offset:4px }
+.trial header button { color:var(--green); text-decoration:underline; text-underline-offset:4px }
 .trial p { font-size:14px }
-.trial select { width:100% }

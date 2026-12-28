@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useId, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { Pending } from './Loading'
 
@@ -7,29 +7,46 @@ export default function Dialog({
   close,
   children,
   busy,
+  className,
 }: {
   title: string
   close: () => void
   children: ReactNode
   busy?: boolean
+  className?: string
 }) {
+  const titleId = useId()
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = ref.current!
     node.showModal()
+    node.querySelector<HTMLElement>('[data-initial-focus]')?.focus()
     return () => node.close()
   }, [])
   return (
     <dialog
       ref={ref}
-      aria-labelledby="dialog-title"
+      className={className}
+      aria-labelledby={titleId}
+      onClick={(event) => {
+        if (!className || event.target !== event.currentTarget || busy) return
+        const box = event.currentTarget.getBoundingClientRect()
+        if (
+          event.clientX < box.left ||
+          event.clientX > box.right ||
+          event.clientY < box.top ||
+          event.clientY > box.bottom
+        )
+          close()
+      }}
       onCancel={(event) => {
         event.preventDefault()
+        event.stopPropagation()
         if (!busy) close()
       }}
     >
       <header>
-        <h2 id="dialog-title">{title}</h2>
+        <h2 id={titleId}>{title}</h2>
         {busy ? (
           <Pending>Working…</Pending>
         ) : (
