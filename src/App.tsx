@@ -33,7 +33,9 @@ export default function App() {
   }, [])
 
   if (user === undefined) return loading
-  const home = <Navigate replace to={user ? '/dashboard' : '/signin'} />
+  const home = (
+    <Navigate replace to={user ? '/dashboard' : import.meta.env.MODE === 'demo' ? '/demo' : '/signin'} />
+  )
   return (
     <Suspense fallback={loading}>
       <Routes>

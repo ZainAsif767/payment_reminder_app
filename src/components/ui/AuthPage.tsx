@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Capacitor } from '@capacitor/core'
 import { Link } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -225,7 +226,7 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
                   {busy ? 'Please wait…' : action} <ArrowRight />
                 </button>
               </form>
-              {!reset && (
+              {!reset && !Capacitor.isNativePlatform() && (
                 <>
                   <div className="divider">or</div>
                   <button className="secondary google" disabled={busy} onClick={() => authenticate()}>

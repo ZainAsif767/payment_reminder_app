@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { useEffect, useState } from 'react'
 import { sendEmailVerification, type User } from 'firebase/auth'
 import { deleteDoc, doc, onSnapshot, setDoc, Timestamp, updateDoc } from 'firebase/firestore'
@@ -9,7 +10,9 @@ import type { Invite } from '../../invitations'
 export function InviteControl({ uid, item, invite }: { uid: string; item: Payment; invite?: Invite }) {
   const [message, setMessage] = useState('')
   const ref = doc(db!, 'confirmations', uid, 'bills', item.id)
-  const base = import.meta.env.VITE_PUBLIC_URL || window.location.origin
+  const base =
+    import.meta.env.VITE_PUBLIC_URL ||
+    (Capacitor.isNativePlatform() ? 'https://payment-reminder-app.vercel.app' : window.location.origin)
   const link = base + '/?confirm=' + encodeURIComponent(uid + '/' + item.id)
   async function act(action: Promise<unknown>, success = '') {
     try {
