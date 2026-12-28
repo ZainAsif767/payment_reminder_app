@@ -1,0 +1,17 @@
+.payday { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:24px; align-items:start; padding-bottom:64px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.payday section { padding:clamp(20px,3vw,36px); border-radius:24px }
+.cash { background:linear-gradient(125deg,#0d4638,#13593ffc 55%,#1e6647df),url('/hills.webp') center bottom/cover; color:white }
+.cash h3 { margin:42px 0 0; font:500 clamp(38px,5vw,64px)/1 var(--serif); letter-spacing:-.045em }
+.cash p { color:#e1f3e7; margin:10px 0 20px; font-size:17px }
+.cash header button { text-decoration:underline; text-underline-offset:4px; min-height:40px; font-size:14px }
+.cash strong { display:block; color:#ffdda7 }
+.figures { display:flex; justify-content:space-between; gap:14px; padding-top:22px; border-top:1px solid #fff4; margin-top:36px; font-size:13px; color:#cfebde }
+.figures b { display:block; color:white; font-size:20px }
+.timeline { background:white; border:1px solid #e1e7e2 }
+.timeline>div { display:flex; justify-content:space-between; border-bottom:1px solid #e1e7e2; padding:16px 0; gap:16px }
+.timeline span,.timeline p { font-size:14px; color:var(--muted) }
+.timeline span:last-child { text-align:right }
+.timeline b { display:block; font-size:16px; color:var(--ink) }
+.timeline .below { color:#ad491f }
+.timeline p { margin-top:20px }
+@media(max-width:800px){.payday{grid-template-columns:minmax(0,1fr);gap:16px}.cash h3{margin-top:24px}.cash header{gap:8px}}

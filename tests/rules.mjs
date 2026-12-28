@@ -95,3 +95,18 @@ test('promises require internally consistent minor units', async () => {
   await assertFails(updateDoc(ref, { received: -1 }))
   await assertSucceeds(updateDoc(ref, { received: 100, paid: true }))
 })
+test('cash snapshots are private and bounded', async () => {
+  const ref = 'accounts/alice/settings/plan'
+  const data = {
+    cash: 1000,
+    reserve: 200,
+    asOf: '2027-03-01',
+    payday: '2027-03-15',
+    currency: 'PKR',
+    settled: '[]',
+  }
+  await assertSucceeds(setDoc(doc(owner, ref), data))
+  await assertFails(updateDoc(doc(owner, ref), { cash: -1 }))
+  await assertFails(getDoc(doc(other, ref)))
+  await assertFails(setDoc(doc(guest, ref), data))
+})

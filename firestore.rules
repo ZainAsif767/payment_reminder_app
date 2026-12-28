@@ -42,6 +42,18 @@ service cloud.firestore {
       allow read, delete: if owner(uid);
       allow create, update: if owner(uid) && validPayment(request.resource.data);
     }
+    match /accounts/{uid}/settings/plan {
+      allow get, delete: if owner(uid);
+      allow create, update: if owner(uid) && validPlan(request.resource.data);
+    }
+    function validPlan(p) {
+      return p.keys().hasOnly(['cash','reserve','currency','asOf','payday','settled'])
+        && p.cash is int && p.cash >= 0 && p.cash <= 99999999999
+        && p.reserve is int && p.reserve >= 0 && p.reserve <= 99999999999
+        && p.currency in ['USD','EUR','GBP','PKR','INR','CAD','AUD']
+        && p.asOf.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && p.payday.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && p.payday > p.asOf && p.settled is string && p.settled.size() <= 200000;
+    }
     // Everything else, including the old public collections, is denied.
   }
 }

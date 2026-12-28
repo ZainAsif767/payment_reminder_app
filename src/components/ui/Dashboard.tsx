@@ -6,6 +6,7 @@ import { backend } from '../../firebase/firebase'
 import { removeBrowserToken } from '../../firebase/reminders'
 import { dayKey, labelDate, status, usePayments, type Payment } from '../../payments'
 import { offset } from '../../schedule'
+import Payday from './Payday'
 import Receipt from './Receipt'
 import { money, remaining } from '../../money'
 import Brand from './Brand'
@@ -27,7 +28,7 @@ export default function Dashboard({ user }: { user: User | null }) {
   const navigate = useNavigate()
   const { items, failed, save, change, record } = usePayments(user?.uid)
   const [modal, setModal] = useState<Modal>()
-  const [view, setView] = useState<'Today' | 'People' | 'Calendar'>('Today')
+  const [view, setView] = useState<'Today' | 'Plan' | 'People' | 'Calendar'>('Today')
   const people = view === 'People'
   function edit(item: Payment) {
     setModal({ type: item.person ? 'receipt' : 'editor', item })
@@ -142,7 +143,7 @@ export default function Dashboard({ user }: { user: User | null }) {
       </header>
       <main className="wrap">
         <nav className="views" aria-label="Workspace">
-          {(['Today', 'People', 'Calendar'] as const).map((key) => (
+          {(['Today', 'Plan', 'People', 'Calendar'] as const).map((key) => (
             <button
               key={key}
               aria-current={view === key ? 'page' : undefined}
@@ -158,7 +159,15 @@ export default function Dashboard({ user }: { user: User | null }) {
         </nav>
         <header className="overview">
           <div>
-            <h1>{people ? 'Money owed' : view === 'Calendar' ? 'Calendar' : 'Payments'}</h1>
+            <h1>
+              {view === 'Plan'
+                ? 'Payday plan'
+                : people
+                  ? 'Money owed'
+                  : view === 'Calendar'
+                    ? 'Calendar'
+                    : 'Payments'}
+            </h1>
             <p>
               {people
                 ? (Array.from(totals, ([c, n]) => money(n, c)).join(' + ') || 'Nothing') + ' outstanding'
@@ -171,13 +180,18 @@ export default function Dashboard({ user }: { user: User | null }) {
             <Plus /> {people ? 'Add promise' : 'Add payment'}
           </button>
         </header>
+        {items && !failed && (
+          <div hidden={view !== 'Plan'}>
+            <Payday items={items} uid={user?.uid} today={today} />
+          </div>
+        )}
         {failed ? (
           <div role="alert" className="error">
             Couldn’t load your payments. <button onClick={() => location.reload()}>Try again</button>
           </div>
         ) : !items ? (
           <p role="status">Loading payments…</p>
-        ) : (
+        ) : view === 'Plan' ? null : (
           <div className={'workspace ' + (view === 'Calendar' ? 'by-date' : '')}>
             <section className="ledger" aria-label="Payment list">
               <header>
