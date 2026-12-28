@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { onAuthStateChanged, type User } from 'firebase/auth'
+import { clearAlerts } from './localAlerts'
 import { backend } from './firebase/firebase'
 import AuthPage from './components/ui/AuthPage'
 import './App.css'
@@ -32,6 +33,9 @@ export default function App() {
     if (backend) return onAuthStateChanged(backend.auth, setUser, () => setUser(null))
   }, [])
 
+  useEffect(() => {
+    if (user === null) void clearAlerts().catch(() => undefined)
+  }, [user])
   if (user === undefined) return loading
   const home = (
     <Navigate replace to={user ? '/dashboard' : import.meta.env.MODE === 'demo' ? '/demo' : '/signin'} />
