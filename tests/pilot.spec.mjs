@@ -17,7 +17,37 @@ test('schedule, share, receive, forecast, refresh and delete in the emulators', 
   await fill('name', 'Sample')
   await fill('email', email)
   await fill('password', crypto.randomUUID())
+  // Hold the first Firestore read so the loading UI is deterministic even on localhost.
+  const firestore = 'http://127.0.0.1:8080/**'
+  const gate = Promise.withResolvers()
+  await p.route(firestore, async (route) => {
+    await gate.promise
+    await route.continue()
+  })
   await p.locator('form .primary').click()
+  try {
+    await expect(p.getByText('Loading payments…')).toBeVisible()
+    await expect(p.getByText('No payments yet')).toHaveCount(0)
+    await click('People')
+    await expect(p.getByText('Loading promises…')).toBeVisible()
+    await expect(p.getByText('Nothing outstanding')).toHaveCount(0)
+    await click('Calendar')
+    await expect(p.getByText('Loading calendar…')).toBeVisible()
+    await click('Plan')
+    await expect(p.getByText('Loading your plan…')).toBeVisible()
+    await expect(p.getByText('Set up my plan')).toHaveCount(0)
+    await click('Daily reminders')
+    await expect(p.getByText('Checking reminder settings…')).toBeVisible()
+  } finally {
+    gate.resolve()
+    await p.unroute(firestore)
+  }
+  await expect(p.getByText('Reminders are off.')).toBeVisible()
+  await click('Close')
+  await expect(p.getByText('Set up my plan')).toBeVisible()
+  await click('Today')
+  await expect(p.getByText('No payments yet')).toBeVisible()
+  await expect(p.locator('.pending')).toHaveCount(0)
   await click('Add payment')
   await fill('title', 'Monthly lease')
   await fill('amount', '400')

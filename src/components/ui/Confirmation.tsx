@@ -6,22 +6,38 @@ import { db } from '../../firebase/database'
 import type { Payment } from '../../payments'
 import { money, remaining } from '../../money'
 
+import { Pending } from './Loading'
 import type { Invite } from '../../invitations'
-export function InviteControl({ uid, item, invite }: { uid: string; item: Payment; invite?: Invite }) {
+
+function useConfirmationAction() {
   const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function act(
+    action: () => Promise<void>,
+    success = '',
+    error = 'Couldn’t complete this. Check your connection or reopen this bill.',
+  ) {
+    setBusy(true)
+    setMessage('')
+    try {
+      await action()
+      setMessage(success)
+    } catch {
+      setMessage(error)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return { busy, message, act }
+}
+
+export function InviteControl({ uid, item, invite }: { uid: string; item: Payment; invite?: Invite }) {
+  const { busy, message, act } = useConfirmationAction()
   const ref = doc(db!, 'confirmations', uid, 'bills', item.id)
   const base =
     import.meta.env.VITE_PUBLIC_URL ||
     (Capacitor.isNativePlatform() ? 'https://payment-reminder-app.vercel.app' : window.location.origin)
   const link = base + '/?confirm=' + encodeURIComponent(uid + '/' + item.id)
-  async function act(action: Promise<unknown>, success = '') {
-    try {
-      await action
-      setMessage(success)
-    } catch {
-      setMessage('Couldn’t complete this. Check your connection or reopen this bill.')
-    }
-  }
   return (
     <details open={invite?.state === 'sent'}>
       <summary>Shared confirmation {invite && '· ' + invite.state}</summary>
@@ -35,15 +51,22 @@ export function InviteControl({ uid, item, invite }: { uid: string; item: Paymen
           )}
           <footer>
             {invite.state === 'sent' && (
-              <button onClick={() => act(updateDoc(ref, { state: 'disputed' }))}>Report mismatch</button>
+              <button disabled={busy} onClick={() => act(() => updateDoc(ref, { state: 'disputed' }))}>
+                Report mismatch
+              </button>
             )}
-            <button className="secondary" onClick={() => act(deleteDoc(ref), 'Access revoked')}>
+            <button
+              disabled={busy}
+              className="secondary"
+              onClick={() => act(() => deleteDoc(ref), 'Access revoked')}
+            >
               Revoke
             </button>
             {invite.expires.toMillis() > Date.now() && (
               <button
+                disabled={busy}
                 className="primary"
-                onClick={() => act(navigator.clipboard.writeText(link), 'Link copied')}
+                onClick={() => act(() => navigator.clipboard.writeText(link), 'Link copied')}
               >
                 Copy link
               </button>
@@ -55,7 +78,7 @@ export function InviteControl({ uid, item, invite }: { uid: string; item: Paymen
           onSubmit={(e) => {
             e.preventDefault()
             const email = String(new FormData(e.currentTarget).get('email')).trim().toLowerCase()
-            void act(
+            void act(() =>
               setDoc(ref, {
                 email,
                 state: 'open',
@@ -77,9 +100,12 @@ export function InviteControl({ uid, item, invite }: { uid: string; item: Paymen
               <input name="email" required type="email" maxLength={254} />
             </span>
           </label>
-          <button className="secondary">Create private link</button>
+          <button disabled={busy} className="secondary">
+            Create private link
+          </button>
         </form>
       )}
+      {busy && <Pending>Updating shared confirmation…</Pending>}
       {message && <p role="status">{message}</p>}
     </details>
   )
@@ -87,22 +113,20 @@ export function InviteControl({ uid, item, invite }: { uid: string; item: Paymen
 
 export function Incoming({ user }: { user: User }) {
   const [target, setTarget] = useState(() => sessionStorage.getItem('duewise.invite'))
-  const [invite, setInvite] = useState<Invite>()
-  const [message, setMessage] = useState('')
+  const [invite, setInvite] = useState<Invite | null>()
+  const { busy, message, act } = useConfirmationAction()
   useEffect(() => {
     if (!target || !user.emailVerified) return
     const [owner, id] = target.split('/')
     return onSnapshot(
       doc(db!, 'confirmations', owner, 'bills', id),
       (snap) => {
-        setInvite(snap.data() as Invite | undefined)
+        setInvite(snap.exists() ? (snap.data() as Invite) : null)
       },
-      () => {
-        setInvite(undefined)
-        setMessage('This link expired, was revoked or belongs to a different account.')
-      },
+      () => setInvite(null),
     )
   }, [target, user.emailVerified])
+
   if (!target) return null
   const [owner, id] = target.split('/')
   return (
@@ -110,37 +134,47 @@ export function Incoming({ user }: { user: User }) {
       <h2>Shared bill</h2>
       {!user.emailVerified ? (
         <button
+          disabled={busy}
           onClick={() =>
-            sendEmailVerification(user)
-              .then(() => setMessage('Verify your email and sign in again.'))
-              .catch(() => setMessage('Couldn’t send verification. Try again later.'))
+            act(
+              () => sendEmailVerification(user),
+              'Verify your email and sign in again.',
+              'Couldn’t send verification. Try again later.',
+            )
           }
         >
           Verify my email to view
         </button>
+      ) : invite === undefined ? (
+        <Pending>Loading shared bill…</Pending>
+      ) : !invite || invite.expires.toMillis() <= Date.now() ? (
+        <p role="alert">This link expired, was revoked or belongs to a different account.</p>
       ) : (
-        invite &&
-        invite.expires.toMillis() > Date.now() && (
-          <>
-            <p>
-              {invite.title} · {money(invite.amount, invite.currency)} remaining · {invite.state}
-            </p>
-            {invite.state === 'disputed' && (
-              <p>The recipient reported a mismatch. Check the transfer before confirming.</p>
-            )}
-            {['open', 'disputed'].includes(invite.state) && owner !== user.uid && (
-              <button
-                onClick={() =>
-                  updateDoc(doc(db!, 'confirmations', owner, 'bills', id), { state: 'sent' }).catch(() =>
-                    setMessage('This confirmation is no longer available.'),
-                  )
-                }
-              >
-                Mark sent
-              </button>
-            )}
-          </>
-        )
+        <>
+          <p>
+            {invite.title} · {money(invite.amount, invite.currency)} remaining · {invite.state}
+          </p>
+          {invite.state === 'disputed' && (
+            <p>The recipient reported a mismatch. Check the transfer before confirming.</p>
+          )}
+          {['open', 'disputed'].includes(invite.state) && owner !== user.uid && (
+            <button
+              disabled={busy}
+              onClick={() =>
+                act(
+                  () => updateDoc(doc(db!, 'confirmations', owner, 'bills', id), { state: 'sent' }),
+                  '',
+                  'This confirmation is no longer available.',
+                )
+              }
+            >
+              Mark sent
+            </button>
+          )}
+        </>
+      )}
+      {busy && (
+        <Pending>{user.emailVerified ? 'Updating shared bill…' : 'Sending verification…'}</Pending>
       )}
       {message && <p role="status">{message}</p>}
       <button

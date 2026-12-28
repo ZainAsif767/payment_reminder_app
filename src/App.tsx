@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { onAuthStateChanged, type User } from 'firebase/auth'
 import { clearWidget } from './widget'
 import { clearAlerts } from './localAlerts'
@@ -24,6 +24,7 @@ const loading = (
 )
 
 export default function App() {
+  const { pathname } = useLocation()
   const [user, setUser] = useState<User | null | undefined>(backend ? undefined : null)
   useEffect(() => {
     // Remove the duplicate token saved by previous releases.
@@ -46,7 +47,7 @@ export default function App() {
     <Navigate replace to={user ? '/dashboard' : import.meta.env.MODE === 'demo' ? '/demo' : '/signin'} />
   )
   return (
-    <Suspense fallback={loading}>
+    <Suspense key={pathname} fallback={loading}>
       <Routes>
         <Route path="/privacy" element={<Account user={user} privacy />} />
         <Route path="/delete-account" element={<Account user={user} />} />

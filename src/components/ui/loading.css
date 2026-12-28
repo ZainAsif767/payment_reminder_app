@@ -1,0 +1,66 @@
+.pending {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+dialog header .pending { flex: none; justify-content: center; width: 40px; height: 38px }
+dialog header .pending span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+.pending::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline: 4px;
+  border-radius: 50%;
+  background: #ff7c37;
+  box-shadow: 0 0 0 4px #ff7c3726;
+}
+.placeholder {
+  display: block;
+  height: 12px;
+  border-radius: 8px;
+  background: #e5eee8;
+}
+.ledger-skeleton header > i { width: 30%; height: 40px; border-radius: 12px; background: #f1f5f2 }
+.ledger-skeleton header > i:first-child { width: 28%; height: 16px; background: #dae7df }
+.ledger-skeleton .filters { padding-block: 19px }
+.ledger-skeleton .filters i { width: 16%; max-width: 86px }
+.ledger-skeleton .filters i:first-child { width: 10%; max-width: 45px }
+.ledger-skeleton li > i:first-child { height: 23px; width: 23px; border-radius: 50% }
+.ledger-skeleton li > i:nth-child(3) { width: clamp(60px, 12vw, 92px) }
+.ledger-skeleton li > i:last-child { width: 64px; height: 24px; border-radius: 14px; background: #eff4f1 }
+.line-pair { display: grid; gap: 11px; padding-block: 6px }
+.line-pair i:first-child { width: 64%; background: #dae7df; height: 14px }
+.line-pair i + i { width: 42%; height: 10px }
+.ledger-skeleton li:nth-child(even) .line-pair i:first-child { width: 46% }
+.ledger-skeleton li:nth-child(even) .line-pair i + i { width: 68% }
+.month-skeleton > i { width: 48%; height: 16px; margin-block: 12px 24px }
+.month-skeleton > .pending { margin-block: 10px 21px }
+.month-skeleton .days i { width: 14px; height: 14px; margin-block: 11px }
+.plan-skeleton i { background: #ffffff36; margin-top: 20px }
+.plan-skeleton i:first-child { width: 65%; height: 42px; margin-top: 42px }
+.plan-skeleton i:last-child { width: 72% }
+.timeline-skeleton { display: flex; justify-content: space-between; margin: 4px 0 }
+.timeline-skeleton i:first-child { width: 44%; height: 16px }
+.timeline-skeleton i + i { width: 22% }
+@media (max-width: 620px) {
+  .ledger-skeleton li > i:last-child { grid-column: 2; margin-block: 6px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pending::before { animation: heartbeat 1.5s ease-in-out 3 }
+  .ledger-skeleton li, .month-skeleton .days, .plan-skeleton div, .timeline-skeleton {
+    animation: breathe 1.5s ease-in-out 3;
+  }
+  .ledger-skeleton li:nth-child(2), .timeline-skeleton:nth-child(2) { animation-delay: 80ms }
+  .ledger-skeleton li:nth-child(3), .timeline-skeleton:nth-child(3) { animation-delay: 160ms }
+  .ledger-skeleton li:nth-child(4), .timeline-skeleton:nth-child(4) { animation-delay: 240ms }
+}
+@keyframes heartbeat {
+  45% { transform: scale(.72); opacity: .65 }
+}
+@keyframes breathe {
+  45% { opacity: .48 }
+}
