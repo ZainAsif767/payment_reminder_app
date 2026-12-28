@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { deleteUser, getIdTokenResult, type User } from 'firebase/auth'
 import { collection, doc, getDocsFromServer, limit, query, writeBatch } from 'firebase/firestore'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { db } from '../../firebase/database'
 import { clearAlerts } from '../../localAlerts'
 import { clearWidget } from '../../widget'
@@ -36,6 +36,7 @@ async function erase(user: User) {
 
 export default function Account({ user, privacy = false }: { user: User | null; privacy?: boolean }) {
   const navigate = useNavigate()
+  const { state } = useLocation()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function remove() {
@@ -43,8 +44,9 @@ export default function Account({ user, privacy = false }: { user: User | null; 
     setBusy(true)
     setError('')
     try {
+      const apple = user.providerData.some(provider => provider.providerId === 'apple.com')
       await erase(user)
-      navigate('/signin', { replace: true })
+      navigate(apple ? '/delete-account' : '/signin', { replace: true, state: { apple } })
     } catch (err) {
       setBusy(false)
       setError(
@@ -53,6 +55,22 @@ export default function Account({ user, privacy = false }: { user: User | null; 
           : 'Deletion did not finish. Some data may already be gone. Sign in again and retry.',
       )
     }
+  }
+  if (!privacy && !user && state?.apple) {
+    return (
+      <main className="account">
+        <Brand />
+        <h1>Duewise account deleted</h1>
+        <p>
+          To remove Duewise from your Apple Account, open Settings on your iPhone, tap your
+          name, then Sign in with Apple. Select Duewise and tap Delete.
+        </p>
+        <a href="https://support.apple.com/102571" rel="noopener noreferrer" target="_blank">
+          Manage Sign in with Apple
+        </a>
+        <Link to="/signin" replace>Back to sign in</Link>
+      </main>
+    )
   }
   return (
     <main className="account">

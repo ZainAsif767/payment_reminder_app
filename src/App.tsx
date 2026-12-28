@@ -4,6 +4,7 @@ import { onAuthStateChanged, type User } from 'firebase/auth'
 import { clearWidget } from './widget'
 import { clearAlerts } from './localAlerts'
 import { backend } from './firebase/firebase'
+import { appleEnabled, checkAppleAccess } from './firebase/nativeIdentity'
 import AuthPage from './components/ui/AuthPage'
 import './App.css'
 
@@ -35,6 +36,17 @@ export default function App() {
     }
     if (backend) return onAuthStateChanged(backend.auth, setUser, () => setUser(null))
   }, [])
+
+  useEffect(() => {
+    const auth = backend?.auth
+    if (!appleEnabled || !user || !auth) return
+    function check() {
+      if (auth && !document.hidden) void checkAppleAccess(auth).catch(() => undefined)
+    }
+    check()
+    document.addEventListener('visibilitychange', check)
+    return () => document.removeEventListener('visibilitychange', check)
+  }, [user])
 
   useEffect(() => {
     if (user === null) {

@@ -122,6 +122,7 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
         await signInWithEmailAndPassword(auth, email, password)
       }
     } catch (err) {
+      if (!form && err instanceof Error && err.message === 'Sign-in cancelled') return
       const code = err instanceof FirebaseError ? err.code : ''
       if (reset && ['auth/user-not-found', 'auth/user-disabled'].includes(code)) setSent(true)
       else if (code === 'auth/too-many-requests')
@@ -239,12 +240,11 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
                   <div className="divider">or</div>
                   {appleEnabled && (
                     <button
-                      className="primary google"
-                      style={{ background: 'black', color: 'white' }}
+                      className="primary apple-login"
                       disabled={busy}
                       onClick={() => authenticate(undefined, true)}
                     >
-                       Sign in with Apple
+                      <span aria-hidden="true"></span> Sign in with Apple
                     </button>
                   )}
                   {googleEnabled && (
