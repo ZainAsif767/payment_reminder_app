@@ -21,6 +21,7 @@ final class WidgetBridge: CAPPlugin, CAPBridgedPlugin {
 final class DuewiseController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(WidgetBridge())
+        bridge?.registerPluginInstance(Identity())
     }
 }
 
