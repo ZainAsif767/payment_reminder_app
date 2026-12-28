@@ -127,3 +127,10 @@ dialog label span:not(.field) { color: var(--muted); font-weight: 420 }
   .overview h1 { font-size: 31px }
   .calendar-body { padding-inline: 12px }
 }
+.agenda { display: grid; gap: 18px; min-width: 0 }
+.decisions { background: #fff2de; border-radius: 20px; padding: 18px 22px; overflow-wrap: anywhere }
+.dashboard .decisions h2 { font-size: 18px; margin-bottom: 6px }
+.decisions button { display: grid; text-align: left; justify-content: stretch; padding: 8px 0; gap: 0; width: 100% }
+.decisions span { font-size: 14px; color: #84491a }
+dialog select { width: 100% }
+dialog small { color: var(--muted) }

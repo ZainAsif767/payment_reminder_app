@@ -12,3 +12,10 @@ test('short months never shift the anchor', () => {
   assert.throws(() => dates('9999-12-31', { cadence: 'monthly', count: 2 }))
   assert.throws(() => dates('2026-01-01', { cadence: 'weekly', count: 53 }))
 })
+import { safeLink, offset } from '../src/schedule.ts'
+test('renewal links and local calendar deadlines', () => {
+  assert.equal(safeLink('javascript:alert(1)'), '')
+  assert.equal(safeLink('https://user@site.test'), '')
+  assert.equal(safeLink('https://site.test'), 'https://site.test/')
+  assert.equal(offset('2028-03-01', -1), '2028-02-29')
+})

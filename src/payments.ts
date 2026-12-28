@@ -13,6 +13,8 @@ export interface Payment {
   paid: boolean
   amount: number | null // minor units
   currency: string
+  lead?: number
+  manage?: string
   series?: string
   cadence?: Cadence
 }
@@ -69,6 +71,7 @@ function samples(): Payment[] {
   ]
   return rows.map(([title, description, amount, days, paid]) => ({
     id: title,
+    ...(title === 'Gym membership' ? { lead: 5 } : {}),
     title,
     description,
     amount,
@@ -131,7 +134,12 @@ export function usePayments(uid?: string) {
     repeat?: Repeat,
     draft = crypto.randomUUID() as string,
   ) {
-    if (previous) return commit([{ ...previous, ...details }], previous)
+    if (previous) {
+      const edited = { ...previous, ...details }
+      if (details.lead == null) delete edited.lead
+      if (!details.manage) delete edited.manage
+      return commit([edited], previous)
+    }
     const days = repeat ? dates(details.dueDate, repeat) : [details.dueDate]
     return commit(
       days.map((dueDate, i) => ({
