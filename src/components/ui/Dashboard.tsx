@@ -5,6 +5,7 @@ import { Bell, Check, CircleCheck, LogOut, Pencil, Plus, Search, Trash2, X } fro
 import { backend } from '../../firebase/firebase'
 import { removeBrowserToken } from '../../firebase/reminders'
 import { dayKey, labelDate, status, usePayments, type Payment } from '../../payments'
+import { offset } from '../../schedule'
 import Brand from './Brand'
 import Calendar from './Calendar'
 import Dialog from './Dialog'
@@ -94,6 +95,15 @@ export default function Dashboard({ user }: { user: User | null }) {
         Number(a.paid) - Number(b.paid) || (a.paid ? -1 : 1) * a.dueDate.localeCompare(b.dueDate),
     )
   const due = rows.filter((item) => matches(item, 'Due now')).length
+  const decisions = rows
+    .filter(
+      (p) =>
+        !p.paid &&
+        p.lead != null &&
+        p.dueDate >= today &&
+        offset(p.dueDate, -p.lead) <= offset(today, 7),
+    )
+    .sort((a, b) => offset(a.dueDate, -a.lead!).localeCompare(offset(b.dueDate, -b.lead!)))
   const deleting = modal?.type === 'delete'
   const confirmTitle = deleting ? 'Delete payment?' : user ? 'Sign out?' : 'Leave the demo?'
 
@@ -246,7 +256,20 @@ export default function Dashboard({ user }: { user: User | null }) {
                 </ul>
               )}
             </section>
-            <Calendar items={rows} date={date} choose={selectDay} today={today} />
+            <aside className="agenda">
+              {decisions.length > 0 && (
+                <section className="decisions">
+                  <h2>Renewals to review</h2>
+                  {decisions.map((item) => (
+                    <button key={item.id} onClick={() => setModal({ type: 'editor', item })}>
+                      <strong>{item.title}</strong>
+                      <span>Decide by {labelDate(offset(item.dueDate, -item.lead!))}</span>
+                    </button>
+                  ))}
+                </section>
+              )}
+              <Calendar items={rows} date={date} choose={selectDay} today={today} />
+            </aside>
           </div>
         )}
       </main>

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { currencies, type Details, type Payment } from '../../payments'
-import { type Repeat, type Cadence } from '../../schedule'
+import { safeLink, offset, type Repeat, type Cadence } from '../../schedule'
 import Dialog from './Dialog'
 
 export default function PaymentEditor({
@@ -18,16 +18,20 @@ export default function PaymentEditor({
   const [error, setError] = useState('')
   const [draft] = useState(() => crypto.randomUUID())
   const [cadence, setCadence] = useState('')
+  const [renew, setRenew] = useState(item?.lead != null)
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
     const title = String(fields.get('title')).trim()
     if (!title) return setError('Enter a payment name.')
     const value = fields.get('amount')
+    const link = String(fields.get('manage') ?? '').trim()
+    if (link && !safeLink(link)) return setError('Use an HTTPS link without login details.')
     setBusy(true)
     try {
       await save(
         {
+          ...(renew ? { lead: Number(fields.get('lead')), ...(link ? { manage: link } : {}) } : {}),
           title,
           description: String(fields.get('notes')).trim(),
           dueDate: String(fields.get('date')),
@@ -130,6 +134,49 @@ export default function PaymentEditor({
             </select>
           </label>
         </div>
+        <label className="tick">
+          <input type="checkbox" checked={renew} onChange={(e) => setRenew(e.target.checked)} />
+          Remind me before renewal
+        </label>
+        {renew && (
+          <>
+            <label>
+              Days before renewal to decide
+              <span className="field">
+                <input
+                  type="number"
+                  required
+                  name="lead"
+                  min={0}
+                  max={90}
+                  defaultValue={item?.lead ?? 3}
+                />
+              </span>
+            </label>
+            <label>
+              Manage subscription <span>(optional)</span>
+              <span className="field">
+                <input
+                  type="url"
+                  placeholder="https://"
+                  name="manage"
+                  maxLength={500}
+                  defaultValue={item?.manage}
+                />
+              </span>
+            </label>
+            {item && (
+              <small>
+                Current deadline · {offset(item.dueDate, -(item.lead ?? 3))}{' '}
+                {safeLink(item.manage) && (
+                  <a href={safeLink(item.manage)} target="_blank" rel="noopener noreferrer">
+                    Open provider ↗
+                  </a>
+                )}
+              </small>
+            )}
+          </>
+        )}
         <label>
           Notes <span>(optional)</span>
           <textarea
