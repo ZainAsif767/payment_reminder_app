@@ -32,6 +32,7 @@ import { Incoming, InviteControl } from './Confirmation'
 import Receipt from './Receipt'
 import { money, remaining } from '../../money'
 import Brand from './Brand'
+import Appearance from './Appearance'
 import Calendar from './Calendar'
 import Dialog from './Dialog'
 import SharedImage from './SharedImage'
@@ -447,10 +448,10 @@ export default function Dashboard({ user }: { user: User | null }) {
             </aside>
           </div>
         )}
-        {user && (
-          <Link className="privacy-link" to="/privacy">
-            Privacy
-          </Link>
+        {user ? (
+          <Link className="privacy-link" to="/privacy">Privacy</Link>
+        ) : (
+          <div className="auth-footer"><Appearance compact /></div>
         )}
       </main>
       {modal?.type === 'editor' && (

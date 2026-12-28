@@ -1,0 +1,134 @@
+.auth-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 12px auto;
+}
+.auth-footer .privacy-link { margin: 0 }
+.appearance-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding-inline: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+}
+.appearance-select select, .appearance input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.appearance {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 18px 0 6px;
+}
+.appearance legend {
+  width: 100%;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+.appearance legend small { float: right; margin-top: 2px }
+.appearance > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--page);
+  border: 1px solid var(--line);
+}
+.appearance label {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.appearance label:has(:checked) {
+  color: var(--green);
+  background: var(--surface);
+  box-shadow: 0 1px 5px #142e2124;
+}
+.appearance label:has(:focus-visible), .appearance-select:has(:focus-visible) {
+  outline: 3px solid #e87a3e;
+  outline-offset: 2px;
+}
+.appearance svg, .appearance-select svg { width: 16px; height: 16px }
+@media (max-width: 365px) {
+  .appearance label { gap: 3px; font-size: 12px }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #142521;
+  --page: #0b1815;
+  --ink: #edf6ef;
+  --green: #8ce1b8;
+  --on-green: #082c21;
+  --line: #384e47;
+  --muted: #adc1b9;
+  --mist: #223e34;
+  --banner: #1c3b31;
+  --banner-end: #11281e44;
+}
+[data-theme="dark"] .brand, [data-theme="dark"] .dashboard { color: var(--ink) }
+[data-theme="dark"] .brand img, [data-theme="dark"] .loading::before {
+  background-color: #dff5e6;
+  border-radius: 30%;
+  padding: 3px;
+  background-size: 86%;
+}
+[data-theme="dark"] .primary:hover { background: #b6f2d6 }
+[data-theme="dark"] :is(.secondary:hover, .icon:hover, .payday .trial) { background: var(--mist) }
+[data-theme="dark"] :is(.field, textarea, select) { background: #0e1e1a }
+[data-theme="dark"] :is(input, textarea)::placeholder { color: #92aaa0 }
+[data-theme="dark"] :is(.field svg, .empty svg) { color: var(--muted) }
+[data-theme="dark"] .divider::before, [data-theme="dark"] .divider::after { background: var(--line) }
+[data-theme="dark"] :is(.bar, .exit, .ledger, .calendar, .filters, .ledger li, .calendar footer, .timeline, .timeline > div) {
+  border-color: #2c433b;
+}
+[data-theme="dark"] .check:not([aria-checked=true]) { border-color: #799388 }
+[data-theme="dark"] .filters span { background: #223630 }
+[data-theme="dark"] .filters [aria-pressed=true] span { background: #25503f }
+[data-theme="dark"] .status[data-state="Upcoming"] { background: #223b50; color: #b6dcff }
+[data-theme="dark"] :is(.status[data-state="Overdue"], .error, .actions .icon:last-child:hover) {
+  background: #492a25;
+  color: #ffb59e;
+}
+[data-theme="dark"] :is(.status[data-state="Due today"], .decisions) { background: #3b3021; color: #ffe1ad }
+[data-theme="dark"] :is(.decisions span, .scanner strong, .timeline .below) { color: #ffc68d }
+[data-theme="dark"] .notice { background: #275340 }
+[data-theme="dark"] dialog { box-shadow: 0 0 0 1px #ffffff14, 0 24px 100px #0007 }
+[data-theme="dark"] dialog::backdrop { background: #02090799 }
+[data-theme="dark"] :is(.calendar > img, .profile-cover, .gallery img) { filter: brightness(.78) saturate(.88) }
+[data-theme="dark"] .appearance label:has(:checked) { background: var(--mist) }
+@media (max-height: 780px) {
+  dialog:has(.profile-panel) { padding-block: 18px }
+  dialog:has(.profile-panel) header { margin-bottom: 12px }
+  .profile-panel .profile-cover { height: 74px }
+  .profile-panel .profile-counts { padding-block: 9px; margin-top: 12px }
+  .profile-panel .settings-links > * { padding-top: 12px }
+  .profile-panel .appearance { margin-top: 12px }
+}
+[data-theme="dark"] .placeholder { background: #304940 }
+[data-theme="dark"] .ledger-skeleton header > i, [data-theme="dark"] .ledger-skeleton li > i:last-child { background: #233b32 }
+[data-theme="dark"] .plan-skeleton i { background: #ffffff36 }
+@media (max-width: 700px) {
+  [data-theme="dark"] .views { background: #142521ee }
+}

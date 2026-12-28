@@ -79,7 +79,7 @@ export default function Account({ user, privacy = false }: { user: User | null; 
             Bill images are processed locally. On iOS, the Share extension temporarily caches extracted
             text for review. Only fields you review and save go into your account. Mobile reminders and
             widgets use generic text. Optional browser push stores a notification token and time zone.
-            Turn reminders off in the bell menu.
+            Turn reminders off in the bell menu. Your appearance preference stays on this device.
           </p>
           <p>
             <Link to="/delete-account">Delete account and data</Link>

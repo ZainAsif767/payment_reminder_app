@@ -5,6 +5,7 @@ import { Bell, Camera, ChevronRight, LogOut, Pencil, ShieldCheck } from 'lucide-
 import { googlePhoto, saveProfile, thumbnail, type Profile, type useProfile } from '../../profile'
 import type { Payment } from '../../payments'
 import Dialog from './Dialog'
+import Appearance from './Appearance'
 import { Pending } from './Loading'
 import './profile.css'
 
@@ -191,6 +192,7 @@ export default function ProfileSettings({ user, account, items, close, reminders
             </div>
           </dl>
         )}
+        <Appearance />
         <div className="settings-links">
           <button onClick={reminders}>
             <Bell /> Daily reminders <ChevronRight />
