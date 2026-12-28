@@ -42,6 +42,17 @@ service cloud.firestore {
       allow read, delete: if owner(uid);
       allow create, update: if owner(uid) && validPayment(request.resource.data);
     }
+    match /accounts/{uid}/settings/profile {
+      allow get, delete: if owner(uid);
+      allow create, update: if owner(uid) && validProfile(request.resource.data);
+    }
+    function validProfile(p) {
+      return p.keys().hasOnly(['name', 'photo'])
+        && p.name is string && p.name.size() <= 80 && p.name.matches('.*\\S.*')
+        && p.photo is string && p.photo.size() <= 96000
+        && (p.photo in ['google', 'initials']
+          || p.photo.matches('data:image/jpeg;base64,/9j/[A-Za-z0-9+/]+=*'));
+    }
     match /accounts/{uid}/settings/plan {
       allow get, delete: if owner(uid);
       allow create, update: if owner(uid) && validPlan(request.resource.data);

@@ -1,3 +1,5 @@
+import { useProfile } from '../../profile'
+import ProfileSettings, { Portrait } from './ProfileSettings'
 import { useInvitations } from '../../invitations'
 import { sections, useWorkspaceTabs, type Section } from '../../workspaceTabs'
 import { useWidget } from '../../widget'
@@ -46,9 +48,10 @@ type Modal =
   | { type: 'editor'; item?: Payment; scan?: ReturnType<typeof readBill> }
   | { type: 'receipt'; item: Payment }
   | { type: 'delete'; item: Payment }
-  | { type: 'reminders' | 'logout' }
+  | { type: 'reminders' | 'logout' | 'profile' }
 
 export default function Dashboard({ user }: { user: User | null }) {
+  const account = useProfile(user)
   const invites = useInvitations(user?.uid)
   const navigate = useNavigate()
   const { items, failed, save, change, record } = usePayments(user?.uid)
@@ -87,11 +90,14 @@ export default function Dashboard({ user }: { user: User | null }) {
     setFilter('All')
     setSearch('')
   }, [])
-  const chooseSection = useCallback((section: Section) => {
-    selectDay('')
-    setView(section)
-    window.scrollTo(0, 0)
-  }, [selectDay])
+  const chooseSection = useCallback(
+    (section: Section) => {
+      selectDay('')
+      setView(section)
+      window.scrollTo(0, 0)
+    },
+    [selectDay],
+  )
   const nativeTabs = useWorkspaceTabs(view, chooseSection)
 
   async function perform(action: () => Promise<void>, message: string, dismiss = true) {
@@ -172,9 +178,20 @@ export default function Dashboard({ user }: { user: User | null }) {
           >
             <Bell />
           </button>
-          <button className="exit" onClick={() => setModal({ type: 'logout' })}>
-            <LogOut /> {user ? 'Sign out' : 'Exit demo'}
-          </button>
+          {user ? (
+            <button
+              className="profile-trigger"
+              aria-label="Profile & settings"
+              title="Profile & settings"
+              onClick={() => setModal({ type: 'profile' })}
+            >
+              <Portrait user={user} profile={account.profile} />
+            </button>
+          ) : (
+            <button className="exit" onClick={() => setModal({ type: 'logout' })}>
+              <LogOut /> Exit demo
+            </button>
+          )}
         </div>
       </header>
       <main className="wrap">
@@ -223,7 +240,7 @@ export default function Dashboard({ user }: { user: User | null }) {
                 ? (Array.from(totals, ([c, n]) => money(n, c)).join(' + ') || 'Nothing') + ' outstanding'
                 : !user
                   ? 'Sample payments. Changes last until you leave or reload.'
-                  : user.displayName || user.email}
+                  : account.profile.name}
             </p>
           </div>
           <button className="primary" onClick={() => setModal({ type: 'editor' })}>
@@ -231,10 +248,7 @@ export default function Dashboard({ user }: { user: User | null }) {
           </button>
         </header>
         {!user && view === 'Today' && (
-          <button
-            className="sample-plan"
-            onClick={() => chooseSection('Plan')}
-          >
+          <button className="sample-plan" onClick={() => chooseSection('Plan')}>
             <strong>What if they pay late?</strong>
             <span>Try the payday plan →</span>
           </button>
@@ -480,6 +494,16 @@ export default function Dashboard({ user }: { user: User | null }) {
               )
             ))}
         </Receipt>
+      )}
+      {user && modal?.type === 'profile' && (
+        <ProfileSettings
+          user={user}
+          account={account}
+          items={failed ? null : items}
+          close={close}
+          reminders={() => setModal({ type: 'reminders' })}
+          logout={() => setModal({ type: 'logout' })}
+        />
       )}
       {modal?.type === 'reminders' &&
         (native && user ? (
