@@ -21,3 +21,17 @@ Register com.zainasif.duewise with the same Firebase project as the web client o
 - Android uses Credential Manager. Set VITE_GOOGLE_WEB_CLIENT_ID to the server OAuth client ID in .env.mobile.local.
 - For iOS set VITE_GOOGLE_IOS_CLIENT_ID to the iOS OAuth client ID as well. Set DUEWISE_GOOGLE_SCHEME in Xcode to that client ID with the dot-separated components reversed. Enable Sign in with Apple on the App ID and in Firebase Auth and set VITE_APPLE_SIGN_IN=true. The iOS Google button requires Apple sign-in enabled as well.
 - Run npm run mobile:sync, then build. Use test accounts to verify the Firebase UID matches the web session. Test provider cancellation, Apple private relay addresses and revocation before submission. Never put a client secret or private signing key in a VITE variable.
+
+## Local verification and rollout
+
+Run npm test, npm run lint, npm run build and npm run test:firebase. The Firebase CLI and a current JDK must be on PATH. Run npx playwright install chromium once and then npm run test:pilot. To use an existing Chrome installation, set PLAYWRIGHT_CHANNEL=chrome. The pilot starts a dedicated local server, seeds synthetic data in demo-duewise and deletes only the temporary user. Keep ports 5241, 8080 and 9099 free.
+
+Merge the feature branches in ascending PR order using merge commits to preserve ancestry. Keep releases on staging until the final combined client and rules are ready. The legacy client cannot display incoming payments and does not understand new optional fields. Avoid a mixed-client release. No re-import is needed for existing one-off payments.
+
+Before distribution:
+
+- Verify native credentials on a physical iPhone and Android phone with two different test accounts. Confirm provider cancellation, recovery, sign-out, revocation and cross-device edits.
+- Exercise notifications with denied permissions, DST and timezone changes. Check removal after settling a bill, switching accounts and signing out. Confirm widgets show generic text only.
+- Verify privacy disclosures and deletion of active data on staging, set the support contact and review the separate legacy archive. Deletion is paged and retriable. Close other writing clients first. Deleting an account does not remove an invitation created independently by someone else.
+- Check VoiceOver, TalkBack, keyboard navigation, large type and device orientation on each store build.
+- Sign and distribute internally before submitting to the stores. The offline demo build is for evaluation only.
