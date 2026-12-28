@@ -1,3 +1,4 @@
+import { useInvitations } from '../../invitations'
 import { useEffect, useState } from 'react'
 import { signOut, type User } from 'firebase/auth'
 import { useNavigate } from 'react-router-dom'
@@ -8,6 +9,7 @@ import { dayKey, labelDate, status, usePayments, type Payment } from '../../paym
 import { offset } from '../../schedule'
 import { prices } from '../../prices'
 import Payday from './Payday'
+import { Incoming, InviteControl } from './Confirmation'
 import Receipt from './Receipt'
 import { money, remaining } from '../../money'
 import Brand from './Brand'
@@ -26,6 +28,7 @@ type Modal =
   | { type: 'reminders' | 'logout' }
 
 export default function Dashboard({ user }: { user: User | null }) {
+  const invites = useInvitations(user?.uid)
   const navigate = useNavigate()
   const { items, failed, save, change, record } = usePayments(user?.uid)
   const [modal, setModal] = useState<Modal>()
@@ -144,6 +147,7 @@ export default function Dashboard({ user }: { user: User | null }) {
         </div>
       </header>
       <main className="wrap">
+        {user && <Incoming user={user} />}
         <nav className="views" aria-label="Workspace">
           {(['Today', 'Plan', 'People', 'Calendar'] as const).map((key) => (
             <button
@@ -278,6 +282,7 @@ export default function Dashboard({ user }: { user: User | null }) {
                         )}
                         <button className="summary" onClick={() => edit(item)}>
                           <strong>
+                            {invites.get(item.id)?.state === 'sent' && 'Sent · '}
                             {item.person && item.person + ' · '}
                             {item.title}
                           </strong>
@@ -393,7 +398,11 @@ export default function Dashboard({ user }: { user: User | null }) {
               modal.item,
             )
           }
-        />
+        >
+          {user && (!modal.item.paid || invites.has(modal.item.id)) && (
+            <InviteControl uid={user.uid} item={modal.item} invite={invites.get(modal.item.id)} />
+          )}
+        </Receipt>
       )}
       {modal?.type === 'reminders' && <ReminderSettings uid={user?.uid} close={close} />}
       {(deleting || modal?.type === 'logout') && (

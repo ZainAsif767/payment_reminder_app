@@ -54,6 +54,28 @@ service cloud.firestore {
         && p.asOf.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && p.payday.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && p.payday > p.asOf && p.settled is string && p.settled.size() <= 200000;
     }
+    // Recipient can fetch only the bill on the link, with a verified address.
+    match /confirmations/{uid}/bills/{id} {
+      function recipient() {
+        return request.auth != null && request.auth.token.email_verified == true
+          && request.auth.token.email.lower() == resource.data.email
+          && request.time < resource.data.expires;
+      }
+      function validInvite(v) {
+        let bill = getAfter(/databases/$(database)/documents/accounts/$(uid)/payments/$(id)).data;
+        return v.keys().hasOnly(['email','expires','title','amount','currency','state'])
+          && v.email is string && v.email.size() <= 254 && v.email.matches('.+@.+')
+          && v.expires is timestamp && v.expires > request.time && v.expires <= request.time + duration.value(7,'d')
+          && v.title == bill.title && v.currency == bill.currency && v.amount == bill.amount - bill.received
+          && v.state in ['open','disputed','received'] && (v.state == 'received') == bill.paid;
+      }
+      allow get: if owner(uid) || recipient();
+      allow list, delete: if owner(uid);
+      allow create: if owner(uid) && validInvite(request.resource.data);
+      allow update: if (owner(uid) && validInvite(request.resource.data))
+        || (recipient() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])
+          && resource.data.state in ['open','disputed'] && request.resource.data.state == 'sent');
+    }
     // Everything else, including the old public collections, is denied.
   }
 }
