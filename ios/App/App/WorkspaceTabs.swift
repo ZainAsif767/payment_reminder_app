@@ -19,8 +19,11 @@ final class WorkspaceTabs: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate {
     private func install(in host: UIView) -> UITabBar {
         let tabs = UITabBar()
         tabs.delegate = self
-        tabs.tintColor = UIColor(red: 16/255, green: 89/255, blue: 66/255, alpha: 1)
-        tabs.overrideUserInterfaceStyle = .light
+        tabs.tintColor = UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 140/255, green: 225/255, blue: 184/255, alpha: 1)
+                : UIColor(red: 16/255, green: 89/255, blue: 66/255, alpha: 1)
+        }
         let sections = [
             ("Today", "house"),
             ("Plan", "wallet.bifold"),
@@ -68,6 +71,13 @@ final class WorkspaceTabs: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate {
             self.visible = call.getBool("visible") ?? false
             if self.visible {
                 let tabs = self.bar ?? self.install(in: host)
+                let dark = call.getBool("dark") == true
+                tabs.overrideUserInterfaceStyle = dark ? .dark : .light
+                // UIKit samples the scroll view behind the glass, outside the HTML surface.
+                let backdrop = dark ? UIColor(red: 11/255, green: 24/255, blue: 21/255, alpha: 1) : UIColor.white
+                self.bridge?.webView?.backgroundColor = backdrop
+                self.bridge?.webView?.scrollView.backgroundColor = backdrop
+                self.bridge?.webView?.underPageBackgroundColor = backdrop
                 guard let item = tabs.items?.first(where: { $0.title == call.getString("selection") }) else {
                     call.reject("Unknown tab")
                     return
