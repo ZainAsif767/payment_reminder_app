@@ -1,3 +1,5 @@
+import { examples } from '../src/demo.ts'
+import { settlements } from '../src/forecast.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { project } from '../src/forecast.ts'
@@ -32,4 +34,15 @@ test('late income cannot conceal an earlier shortfall or count twice', () => {
   assert.equal(result.balance, 25000)
   assert.equal(project(items, snapshot, today, { skip: ['gym'], purchase: 1500 }).margin, 1500)
   assert.equal(project(items, snapshot, today).balance, 5000)
+})
+test('the interactive rent example exposes a shortfall despite a positive ending balance', () => {
+  const items = examples(today)
+  const snapshot = { ...plan, cash: 5600000, reserve: 800000, settled: settlements(items, 'PKR') }
+  const result = project(items, snapshot, today, {
+    expected: { share: '2027-01-11', design: '2027-01-10' },
+  })
+  assert.equal(result.low, 500000)
+  assert.equal(result.balance, 4500000)
+  assert.equal(result.gap.title, 'Home internet')
+  assert.equal(result.margin, -300000)
 })

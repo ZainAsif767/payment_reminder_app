@@ -81,6 +81,10 @@ test('mobile navigation and on-device bill scan', async ({ page }) => {
   await button('Plan').click()
   await button('Try a scenario').click()
   await expect(page.locator('.trial')).toBeVisible()
+  await page.getByLabel(/Sara pays/).selectOption({ index: 3 })
+  await expect(page.locator('.cash h3')).toContainText('3,000')
+  await expect(page.locator('.cash')).toContainText('Home internet')
+  await expect(page.locator('.timeline')).toContainText('45,000')
   await page.locator('nav').getByText('Today').click()
   await button('Add payment').click()
   const file = await page.evaluate(() => {
@@ -97,13 +101,11 @@ test('mobile navigation and on-device bill scan', async ({ page }) => {
     )
     return canvas.toDataURL()
   })
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'example.png',
-      mimeType: 'image/png',
-      buffer: Buffer.from(file.split(',')[1], 'base64'),
-    })
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'example.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(file.split(',')[1], 'base64'),
+  })
   await expect(page.locator('[name=amount]')).toHaveValue('1420.00', { timeout: 25000 })
   await expect(page.locator('[name=date]')).toHaveValue('2027-04-23')
   await expect(page.locator('[name=notes]')).toHaveValue('Reference 543291')

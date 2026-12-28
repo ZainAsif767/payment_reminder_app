@@ -139,6 +139,7 @@ export default function Dashboard({ user }: { user: User | null }) {
       (p) =>
         !p.paid &&
         p.lead != null &&
+        !changes.some((change) => change.next.id === p.id) &&
         p.dueDate >= today &&
         offset(p.dueDate, -p.lead) <= offset(today, 7),
     )
@@ -214,6 +215,19 @@ export default function Dashboard({ user }: { user: User | null }) {
             <Plus /> {people ? 'Add promise' : 'Add payment'}
           </button>
         </header>
+        {!user && view === 'Today' && (
+          <button
+            className="sample-plan"
+            onClick={() => {
+              selectDay('')
+              setView('Plan')
+              window.scrollTo(0, 0)
+            }}
+          >
+            <strong>What if they pay late?</strong>
+            <span>Try the payday plan →</span>
+          </button>
+        )}
         {items && !failed && (
           <div hidden={view !== 'Plan'}>
             <Payday items={items} uid={user?.uid} today={today} />
@@ -229,7 +243,15 @@ export default function Dashboard({ user }: { user: User | null }) {
           <div className={'workspace ' + (view === 'Calendar' ? 'by-date' : '')}>
             <section className="ledger" aria-label="Payment list">
               <header>
-                <h2>{due ? `${due} due now` : rows.length ? 'All caught up' : 'Your payments'}</h2>
+                <h2>
+                  {due
+                    ? `${due} due now`
+                    : rows.some((p) => !p.paid)
+                      ? 'Up next'
+                      : rows.length
+                        ? 'All caught up'
+                        : 'Your payments'}
+                </h2>
                 <span className="field">
                   <Search />
                   <input
@@ -269,7 +291,9 @@ export default function Dashboard({ user }: { user: User | null }) {
                   {rows.length ? (
                     <button onClick={() => selectDay('')}>Clear filters</button>
                   ) : (
-                    <button onClick={() => setModal({ type: 'editor' })}>Add your first payment</button>
+                    <button onClick={() => setModal({ type: 'editor' })}>
+                      {people ? 'Add your first promise' : 'Add your first payment'}
+                    </button>
                   )}
                 </div>
               ) : (

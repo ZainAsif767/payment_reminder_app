@@ -21,12 +21,12 @@ export default function Payday({
     uid
       ? undefined
       : {
-          cash: 170000,
-          reserve: 30000,
-          currency: 'USD',
-          payday: offset(today, 14),
+          cash: 5600000,
+          reserve: 800000,
+          currency: 'PKR',
+          payday: offset(today, 13),
           asOf: today,
-          settled: settlements(items, 'USD'),
+          settled: settlements(items, 'PKR'),
         },
   )
   const [editing, setEditing] = useState(false)
@@ -142,13 +142,30 @@ export default function Payday({
                 <section className="trial">
                   <header>
                     <h2>What if…</h2>
-                    <button onClick={() => setTrial(trial ? null : {})}>
+                    <button
+                      onClick={() =>
+                        setTrial(
+                          trial
+                            ? null
+                            : uid
+                              ? {}
+                              : {
+                                  expected: Object.fromEntries(
+                                    items.filter((p) => p.person).map((p) => [p.id, p.dueDate]),
+                                  ),
+                                },
+                        )
+                      }
+                    >
                       {trial ? 'Reset' : 'Try a scenario'}
                     </button>
                   </header>
                   {trial ? (
                     <>
                       <p>
+                        {!uid && items.some((p) => p.id === 'share')
+                          ? 'Try moving Sara’s payment seven days later. '
+                          : ''}
                         Original margin {fmt(baseline.margin)}. This preview won’t change your payments.
                       </p>
                       <label>
@@ -192,7 +209,9 @@ export default function Payday({
                               >
                                 <option value="">After payday or unknown</option>
                                 {[0, 3, 7].map((n) => {
-                                  const date = offset(p.dueDate < today ? today : p.dueDate, n)
+                                  const start = p.dueDate < today ? today : p.dueDate
+                                  if (start > offset('9999-12-31', -n)) return null
+                                  const date = offset(start, n)
                                   return (
                                     date < plan.payday && (
                                       <option key={n} value={date}>
@@ -221,6 +240,16 @@ export default function Payday({
                             </label>
                           ) : null,
                         )}
+                      {result.margin !== null && (
+                        <strong aria-live="polite">
+                          {fmt(Math.abs(result.margin))}
+                          {result.margin < 0 ? ' below reserve' : ' above reserve'}
+                          {result.margin < 0 &&
+                            result.gap &&
+                            plan.cash >= plan.reserve &&
+                            ' · ' + labelDate(result.gap.day)}
+                        </strong>
+                      )}
                     </>
                   ) : (
                     <p>Try a purchase, a late repayment or skipping a renewal.</p>

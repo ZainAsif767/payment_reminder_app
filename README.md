@@ -61,3 +61,9 @@ node functions/migrate.js PROJECT_ID /secure/path/mappings.json --apply
 ```
 
 Use batches of at most 400 new records. The importer checks the Auth account, legacy references and payment shape. Malformed, deleted, duplicated or mismatched entries stop the batch. Existing destinations are skipped. No email addresses, device tokens or arbitrary fields are copied.
+
+## Duewise mobile beta
+
+Read the [build and validation guide](docs/mobile.md) for the Android and iOS projects. The [standalone concept](docs/Duewise-mobile-plan.html) includes the original interactive payday example.
+
+To try the same example in the app, open Demo → Plan → Try a scenario. Delay Sara’s rent share by seven days. The internet bill leaves PKR 5,000 available against a PKR 8,000 reserve, even though cash recovers to PKR 45,000 by payday. Choose Reset to return to the conservative forecast.

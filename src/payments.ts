@@ -1,3 +1,4 @@
+import { examples } from './demo'
 import { useEffect, useState } from 'react'
 import { collection, doc, onSnapshot, runTransaction, type DocumentData } from 'firebase/firestore'
 import { db } from './firebase/database'
@@ -63,32 +64,8 @@ function equal(a: Payment, b: Payment) {
   )
 }
 
-function samples(): Payment[] {
-  const now = new Date()
-  const rows: [string, string, number, number, boolean][] = [
-    ['Electricity bill', 'Apartment utilities', 8240, -2, false],
-    ['Internet', 'Home broadband', 5999, 0, false],
-    ['Studio rent', 'Monthly lease', 125000, 3, false],
-    ['Gym membership', 'Fitness club', 4500, 6, false],
-    ['Car insurance', 'Quarterly premium', 31800, 12, false],
-    ['Music subscription', 'Family plan', 1699, -5, true],
-    ['Phone bill', 'Mobile plan', 2800, -8, true],
-  ]
-  return rows.map(([title, description, amount, days, paid]) => ({
-    id: title,
-    ...(title === 'Car insurance' ? { title: 'Design invoice', person: 'Alex', received: 10000 } : {}),
-    ...(title === 'Gym membership' ? { lead: 5 } : {}),
-    title,
-    description,
-    amount,
-    currency: 'USD',
-    paid,
-    dueDate: dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days)),
-  }))
-}
-
 export function usePayments(uid?: string) {
-  const [items, setItems] = useState<Payment[] | null>(() => (uid ? null : samples()))
+  const [items, setItems] = useState<Payment[] | null>(() => (uid ? null : examples(dayKey())))
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
