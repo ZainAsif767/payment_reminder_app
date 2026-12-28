@@ -94,3 +94,5 @@ input::placeholder, textarea::placeholder { color: #818b86; opacity: 1 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important }
 }
+/* Keep the emulator warning in view without blocking the mobile tab bar. */
+.firebase-emulator-warning { top: 0; bottom: auto !important; pointer-events: none }
