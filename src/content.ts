@@ -79,15 +79,23 @@ export const privacy = {
   sections: [
     {
       heading: 'What you save',
-      body: 'Firebase Authentication manages your sign-in. Firestore stores payments, balances you choose to enter, repayment details and any invitations you create. Your Duewise display name and custom photo are private to your account. We resize photos on your device and save only the square thumbnail. If you use your Google photo, it loads from Google. Demo entries stay in memory.',
+      paragraphs: [
+        'Firebase Authentication manages your sign-in. Firestore stores payments, balances you choose to enter, repayment details and any invitations you create.',
+        'Your Duewise display name and custom photo are private to your account. We resize photos on your device and save only the square thumbnail. If you use your Google photo, it loads from Google. Demo entries stay in memory.',
+      ],
     },
     {
       heading: 'What others see',
-      body: 'A private link lets its verified recipient view one title, remaining amount and status. You can revoke it from People. Access expires after six days. Messages are drafts until you choose to share them.',
+      paragraphs: [
+        'A private link lets its verified recipient view one title, remaining amount and status. You can revoke it from People. Access expires after six days. Messages are drafts until you choose to share them.',
+      ],
     },
     {
       heading: 'On this device',
-      body: 'Bill images are processed locally. On iOS, the Share extension temporarily caches extracted text for review. Only fields you review and save go into your account. Mobile reminders and widgets use generic text. Optional browser push stores a notification token and time zone. Turn reminders off in the bell menu. Your appearance preference stays on this device.',
+      paragraphs: [
+        'Bill images are processed locally. On iOS, the Share extension temporarily caches extracted text for review. Only fields you review and save go into your account.',
+        'Mobile reminders and widgets use generic text. Optional browser push stores a notification token and time zone. Turn reminders off in the bell menu. Your appearance preference stays on this device.',
+      ],
     },
   ],
   deleteLink: 'Delete account and data',
@@ -97,14 +105,14 @@ export const privacy = {
 export const deletion = {
   heading: 'Delete your Duewise account',
   paragraphs: [
-    'Sign in again shortly before deleting. Close Duewise on other devices and tabs first.',
+    'Close Duewise on other devices and tabs first. Then sign in again shortly before deleting.',
     'This permanently removes the signed-in account, its profile, current payments, receipts, cash plan, shared links you created and browser reminder subscription. Deletion can’t undo messages you sent, erase someone else’s records or remove offline copies on another device.',
     'Archived records from the earlier app require separate review by the project owner.',
   ],
   confirm: 'Type DELETE to remove',
   action: 'Permanently delete',
   busy: 'Deleting…',
-  signInSuffix: ', then choose Privacy and Delete account and data on your dashboard.',
+  signInSuffix: ', open Profile & settings, choose Privacy & account, then Delete account and data.',
   recentError: 'Sign out and sign in again, then return here within two minutes. No data was removed.',
   error: 'Deletion did not finish. Some data may already be gone. Sign in again and retry.',
 } as const

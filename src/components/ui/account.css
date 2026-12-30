@@ -1,0 +1,60 @@
+.account {
+  --edge: clamp(20px, 5.5vw, 40px);
+  --space: clamp(20px, 3.2vw, 24px);
+  max-width: 760px;
+  margin-inline: auto;
+  padding-inline: max(var(--edge), env(safe-area-inset-left)) max(var(--edge), env(safe-area-inset-right));
+  padding-top: calc(var(--space) + var(--safe-area-inset-top, env(safe-area-inset-top)));
+  padding-bottom: calc(var(--space) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
+  overflow-wrap: anywhere;
+  font-size: clamp(16px, 2.2vw, 17px);
+  line-height: 1.6;
+  letter-spacing: -.008em;
+  text-wrap: pretty;
+}
+.account header, .account footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+}
+.account :is(header, footer) a:not(.byline) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+}
+.account :is(header, footer) svg { width: 1.14em; height: 1.14em }
+.account h1 {
+  font-size: clamp(36px, 9.7vw, 52px);
+  font-weight: 730;
+  letter-spacing: -.06em;
+  line-height: 1.08;
+  word-spacing: .05em;
+  text-wrap: balance;
+  margin-block: clamp(30px, 6vw, 52px) clamp(28px, 4vw, 36px);
+}
+.account .pencil-em { font-size: 1.08em }
+.account section, .account-notice, .account form, .account-signin {
+  border-top: 1px solid var(--line);
+  padding-block: var(--space);
+}
+.account h2 {
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -.035em;
+  margin-bottom: 7px;
+}
+.account p + p { margin-top: .75em }
+.account form { display: grid; gap: 16px }
+.account-signin { text-wrap: balance }
+.account-signin a { padding-block: 11px; text-decoration: underline }
+.account footer { border-top: 1px solid var(--line); padding-top: 10px }
+.account footer .byline { margin-inline-start: auto }
+@media (max-width: 520px) {
+  .account .brand { font-size: 24px; gap: 6px }
+  .account .brand img { width: 33px; height: 33px }
+  .account header, .account footer { font-size: 14px }
+}

@@ -123,7 +123,3 @@
 
 @keyframes reveal { from { opacity: .2 } to { opacity: 1 } }
 .privacy-link { display:block; text-align:center; margin:14px auto; padding:8px; font-size:13px; color:var(--muted); width:fit-content }
-.account { max-width:620px; margin:auto; padding:calc(40px + env(safe-area-inset-top)) 24px calc(60px + env(safe-area-inset-bottom)); display:grid; gap:20px; overflow-wrap:anywhere }
-.account h1 { font:510 40px/1.1 var(--serif); letter-spacing:-.04em; margin-top:26px }
-.account h2 { font-size:20px; margin:10px 0 -12px }
-.account form { display:grid; gap:16px }
