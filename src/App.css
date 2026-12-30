@@ -7,6 +7,9 @@
   grid-template-rows: auto 1fr auto;
   min-height: 100svh;
 }
+/* Isolate sign-in sections so Android WebView cannot reuse stale tiles between them. */
+[data-platform="android"] .auth > *,
+[data-platform="android"] .auth-panel > * { transform: translateZ(0) }
 .auth > header, .auth > footer {
   display: flex;
   align-items: center;
