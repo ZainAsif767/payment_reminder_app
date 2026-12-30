@@ -32,6 +32,15 @@
 }
 *, *::before, *::after { box-sizing: border-box }
 body, h1, h2, p { margin: 0 }
+:root:is([data-platform="ios"], [data-platform="android"]) body::before {
+  content: '';
+  background: var(--surface) var(--grain);
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--safe-area-inset-top, env(safe-area-inset-top));
+  z-index: 6;
+  pointer-events: none;
+}
 ::selection { background: var(--green); color: var(--on-green) }
 a, button { -webkit-tap-highlight-color: transparent }
 a { color: var(--green); text-decoration: none; font-weight: 680; text-underline-offset: .2em }
@@ -183,5 +192,5 @@ input, textarea { caret-color: var(--green) }
   *, *::before, *::after { animation: none !important; transition: none !important }
   button:enabled:active, .try:active, .byline:hover svg { transform: none }
 }
-/* Keep the emulator warning in view without blocking the mobile tab bar. */
-.firebase-emulator-warning { top: 0; bottom: auto !important; pointer-events: none }
+/* Keep the emulator warning in the page flow so it never covers navigation. */
+.firebase-emulator-warning { position: static !important }

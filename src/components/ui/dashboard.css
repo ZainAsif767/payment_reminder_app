@@ -65,6 +65,8 @@
   box-shadow: 0 1px 2px #3c30230a, 0 4px 10px #3c302305;
   border-radius: 12px;
 }
+/* Separate layers keep Android WebView from repainting stale header tiles over the ledger. */
+[data-platform="android"] .ledger :is(header, .filters, ul) { transform: translateZ(0) }
 .ledger header { justify-content: space-between; gap: 10px; padding: 20px var(--pad) 8px }
 .ledger .field { margin: 0; width: min(52%, 222px); min-height: 44px; font-size: 14px; gap: 8px; padding: 0 12px }
 .ledger .field input { min-height: 42px }
