@@ -133,13 +133,14 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
         setError('Too many attempts. Wait a few minutes and try again.')
       else if (code === 'auth/network-request-failed')
         setError('Check your internet connection and try again.')
-      else if (!form)
+      else if (!form) {
+        if (err instanceof Error && err.message === 'Sign-in cancelled') return
         setError(
           Capacitor.isNativePlatform()
             ? 'Sign-in didn’t finish. Try again.'
             : 'Google sign-in didn’t finish. Allow pop-ups and try again.',
         )
-      else if (reset) setError('Couldn’t request a reset link. Check your email address and try again.')
+      } else if (reset) setError('Couldn’t request a reset link. Check your email address and try again.')
       else if (signup)
         setError(
           'Couldn’t create an account. Try a stronger password or sign in to an existing account.',
@@ -244,12 +245,11 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
                   <div className="divider">or</div>
                   {appleEnabled && (
                     <button
-                      className="primary google"
-                      style={{ background: 'black', color: 'white' }}
+                      className="primary apple-login"
                       disabled={busy}
                       onClick={() => authenticate(undefined, true)}
                     >
-                       Sign in with Apple
+                      <span aria-hidden="true"></span> Sign in with Apple
                     </button>
                   )}
                   {googleEnabled && (

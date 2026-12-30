@@ -14,6 +14,9 @@ export default defineConfig({
       VITE_FIREBASE_APIKEY: 'local-test-key',
       VITE_FIREBASE_AUTH_DOMAIN: 'demo-duewise.firebaseapp.com',
       VITE_FIREBASE_APP_ID: 'local',
+      VITE_GOOGLE_WEB_CLIENT_ID: 'web.test.invalid',
+      VITE_GOOGLE_IOS_CLIENT_ID: 'ios.test.invalid',
+      VITE_APPLE_SIGN_IN: 'true',
     },
   },
 })
