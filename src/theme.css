@@ -93,8 +93,6 @@
   --pencil: #ff845f;
   --pencil-ink: #ffb59e;
   --mist: #223e34;
-  --banner: #1c3b31;
-  --banner-end: #11281e44;
 }
 [data-theme="dark"] .brand, [data-theme="dark"] .dashboard { color: var(--ink) }
 [data-theme="dark"] .brand img, [data-theme="dark"] .loading::before {
@@ -103,10 +101,8 @@
   padding: 3px;
   background-size: 86%;
 }
-[data-theme="dark"] .payday .trial { background: var(--mist) }
 [data-theme="dark"] :is(.field, textarea, select) { background: #0e1e1a }
 [data-theme="dark"] .empty svg { color: var(--muted) }
-[data-theme="dark"] .divider::before, [data-theme="dark"] .divider::after { background: var(--line) }
 [data-theme="dark"] :is(.bar, .exit, .ledger, .calendar, .filters, .ledger li, .calendar footer, .timeline, .timeline > div) {
   border-color: #2c433b;
 }
@@ -123,7 +119,7 @@
 [data-theme="dark"] .notice { background: #275340 }
 [data-theme="dark"] dialog { box-shadow: 0 0 0 1px #ffffff14, 0 24px 100px #0007 }
 [data-theme="dark"] dialog::backdrop { background: #02090799 }
-[data-theme="dark"] :is(.calendar > img, .profile-cover, .gallery img) { filter: brightness(.78) saturate(.88) }
+[data-theme="dark"] :is(.calendar > img, .profile-cover) { filter: brightness(.78) saturate(.88) }
 [data-theme="dark"] .appearance label:has(:checked) { background: var(--mist) }
 @media (max-height: 780px) {
   dialog:has(.profile-panel) { padding-block: 18px }
@@ -135,7 +131,3 @@
 }
 [data-theme="dark"] .placeholder { background: #304940 }
 [data-theme="dark"] .ledger-skeleton header > i, [data-theme="dark"] .ledger-skeleton li > i:last-child { background: #233b32 }
-[data-theme="dark"] .plan-skeleton i { background: #ffffff36 }
-@media (max-width: 700px) {
-  [data-theme="dark"] .views { background: #142521ee }
-}

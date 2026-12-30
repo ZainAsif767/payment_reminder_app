@@ -8,7 +8,7 @@ import './almanac.css'
 const week = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const monthName = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' })
 
-function Sheet({ today, offset, previous }: { today: Date; offset: number; previous?: boolean }) {
+function Sheet({ today, offset }: { today: Date; offset: number }) {
   const year = today.getFullYear()
   const month = today.getMonth() + offset
   const first = new Date(year, month, 1)
@@ -19,7 +19,7 @@ function Sheet({ today, offset, previous }: { today: Date; offset: number; previ
   const rows = Math.ceil((first.getDay() + days) / 7)
 
   return (
-    <div className="alm-sheet" aria-hidden={previous}>
+    <div className="alm-sheet" aria-hidden="true">
       <img src={painting.src} style={{ objectPosition: painting.position }} alt="" draggable="false" />
       <div className="alm-month">{monthName.format(first)}</div>
       <div className="alm-week">{week.map((day) => <span key={day}>{day}</span>)}</div>
@@ -27,7 +27,7 @@ function Sheet({ today, offset, previous }: { today: Date; offset: number; previ
         {Array.from({ length: rows * 7 }, (_, index) => {
           const day = index - first.getDay() + 1
           return (
-            <div key={index} aria-current={!offset && day === ring ? 'date' : undefined}>
+            <div key={index}>
               {day > 0 && day <= days && day}
               {day === ring && <PencilRing className="alm-ring" />}
               {checks.includes(day) && Math.abs(day - ring) > 1 && (
@@ -69,7 +69,7 @@ export default function Almanac() {
               className={current > previous ? 'alm-forward' : 'alm-back'}
               key={`flip-${current}`}
             >
-              <Sheet today={today} offset={previous} previous />
+              <Sheet today={today} offset={previous} />
             </div>
           )}
           <div className="alm-controls">

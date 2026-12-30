@@ -23,12 +23,14 @@
       :root { color-scheme: light dark; font: 17px/1.55 system-ui, sans-serif; color: #172c25; background: #faf8ef }
       body { max-width: 38rem; margin: auto; padding: 6vh 6vw }
       #root { display: none }
-      img { display: block; width: 100%; height: auto; border-radius: 12px }
+      main > img { display: block; width: 100%; height: auto; border-radius: 12px }
+      h1 { display: flex; align-items: center; gap: 8px; letter-spacing: -.05em; margin-bottom: 0 }
       summary { cursor: pointer; color: #105942; font-weight: 650; padding-block: .8rem }
       details { border-top: 1px solid #56655c66 }
       @media (prefers-color-scheme: dark) {
         :root { color: #edf6ef; background: #142521 }
         summary { color: #8ce1b8 }
+        h1 img { background: #dff5e6; border-radius: 30% }
       }
     </style>
   </noscript>
@@ -41,8 +43,9 @@
   <noscript>
     <main>
       <img src="/hills.webp" width="1248" height="520" alt="" />
-      <h1>Duewise</h1>
-      <p>Enable JavaScript and reload this page to sign in, manage payment reminders or try the demo.</p>
+      <h1><img src="/duewise.svg" width="41" height="41" alt="" />Duewise</h1>
+      <p>Track bills, see upcoming due dates and set payment reminders.</p>
+      <p>Enable JavaScript and reload this page to sign in or try the demo.</p>
       <details>
         <summary>Privacy at Duewise</summary>
         <h2>What you save</h2>

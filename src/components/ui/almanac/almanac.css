@@ -91,6 +91,7 @@
   clip-path: inset(50%);
 }
 .alm-controls button {
+  outline-color: #a3381b;
   width: max(44px, 12.5cqw);
   height: max(44px, 10cqw);
   border-radius: 1cqw;
@@ -177,7 +178,7 @@
   .alm-sheet:has(~ .alm-back) { animation-direction: reverse }
   .alm-ring path { stroke-dasharray: 1; animation: alm-circle .38s ease-out both }
   .alm-sheet:has(~ .alm-forward) .alm-ring path { animation-delay: .29s }
-  .alm-sheet[aria-hidden] .alm-ring path { animation: none }
+  :is(.alm-forward, .alm-back) .alm-ring path { animation: none }
   @keyframes alm-circle { from { stroke-dashoffset: 1 } }
   @keyframes alm-lift {
     from { transform: perspective(610cqw) rotateX(0deg) }
