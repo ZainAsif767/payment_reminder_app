@@ -10,7 +10,7 @@
     const dark = choice === 'system' ? system.matches : choice === 'dark'
     root.dataset.appearance = choice
     root.dataset.theme = dark ? 'dark' : 'light'
-    document.querySelector('meta[name="theme-color"]').content = dark ? '#142521' : '#ffffff'
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#142521' : '#faf8ef'
     listeners.forEach((notify) => notify())
   }
 
