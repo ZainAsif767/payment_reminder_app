@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { labelDate, type Payment } from '../../payments'
 import { minor, remaining, money, followUp } from '../../money'
 import Dialog from './Dialog'
+import { DateField } from './Picker'
 export default function Receipt({
   item,
   close,
@@ -74,19 +75,7 @@ export default function Receipt({
                 void submit(() => reschedule(String(data.get('due'))))
               }}
             >
-              <label>
-                Expected on
-                <span className="field">
-                  <input
-                    name="due"
-                    type="date"
-                    defaultValue={item.dueDate}
-                    min="1900-01-01"
-                    max="9999-12-31"
-                    required
-                  />
-                </span>
-              </label>
+              <DateField label="Expected on" name="due" initial={item.dueDate} />
               <button disabled={busy} className="secondary">
                 Update date
               </button>

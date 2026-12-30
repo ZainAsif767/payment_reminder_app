@@ -12,14 +12,19 @@ export default function PhoneReminders({
   close: () => void
 }) {
   const current = preference(uid)
+  const [hour, minute] = (current?.time ?? '09:00').split(':')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function change(data?: FormData) {
     setBusy(true)
     try {
-      if (data)
-        await enableAlerts(uid, items, { time: String(data.get('time')), weekly: data.has('weekly') })
-      else await clearAlerts()
+      if (data) {
+        const part = (key: string) => String(data.get(key)).padStart(2, '0')
+        await enableAlerts(uid, items, {
+          time: part('hour') + ':' + part('minute'),
+          weekly: data.has('weekly'),
+        })
+      } else await clearAlerts()
       close()
     } catch {
       setError('Check notification access in your device settings and try again.')
@@ -33,17 +38,44 @@ export default function PhoneReminders({
         amounts stay hidden.
       </p>
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault()
+          if (!e.currentTarget.checkValidity()) {
+            setError('Enter an hour from 00 to 23 and minutes from 00 to 59.')
+            return
+          }
           void change(new FormData(e.currentTarget))
         }}
       >
-        <label>
-          Remind me around
-          <span className="field">
-            <input type="time" name="time" required defaultValue={current?.time ?? '09:00'} />
-          </span>
-        </label>
+        <div role="group" aria-label="Reminder time">
+          <label htmlFor="reminder-hour">Remind me around</label>
+          <div className="field time-field">
+            <input
+              id="reminder-hour"
+              aria-label="Hours"
+              name="hour"
+              defaultValue={hour}
+              inputMode="numeric"
+              required
+              maxLength={2}
+              pattern="[01]?[0-9]|2[0-3]"
+              onFocus={(event) => event.target.select()}
+            />
+            <span>:</span>
+            <input
+              aria-label="Minutes"
+              name="minute"
+              defaultValue={minute}
+              inputMode="numeric"
+              required
+              maxLength={2}
+              pattern="[0-5]?[0-9]"
+              onFocus={(event) => event.target.select()}
+            />
+            <small>24-hour time</small>
+          </div>
+        </div>
         <label className="tick">
           <input name="weekly" type="checkbox" defaultChecked={current?.weekly} />
           Group into a Monday review

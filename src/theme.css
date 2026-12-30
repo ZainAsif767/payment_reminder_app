@@ -6,18 +6,7 @@
   margin: 12px auto;
 }
 .auth-footer .privacy-link { margin: 0 }
-.appearance-select {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 42px;
-  padding-inline: 8px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 550;
-}
-.appearance-select select, .appearance input {
+.appearance input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -65,11 +54,17 @@
   background: var(--surface);
   box-shadow: 0 1px 5px #142e2124;
 }
-.appearance label:has(:focus-visible), .appearance-select:has(:focus-visible) {
+.appearance label:has(:focus-visible) {
   outline: 3px solid #e87a3e;
   outline-offset: 2px;
 }
-.appearance svg, .appearance-select svg { width: 16px; height: 16px }
+.appearance svg { width: 16px; height: 16px }
+.appearance.compact { margin: 0; flex: none }
+.appearance.compact > div { grid-template-columns: repeat(3, 44px); border-radius: 24px; padding: 3px }
+.appearance.compact label { cursor: pointer; border-radius: 20px; min-height: 40px }
+.appearance.compact svg { width: 18px; height: 18px }
+.appearance.compact label:has(:checked) { background: var(--green); color: var(--on-green) }
+.appearance.compact label:not(:has(:checked)):hover { color: var(--green) }
 @media (max-width: 365px) {
   .appearance label { gap: 3px; font-size: 12px }
 }
@@ -96,7 +91,7 @@
 }
 [data-theme="dark"] .primary:hover { background: #b6f2d6 }
 [data-theme="dark"] :is(.secondary:hover, .icon:hover, .payday .trial) { background: var(--mist) }
-[data-theme="dark"] :is(.field, textarea, select) { background: #0e1e1a }
+[data-theme="dark"] :is(.field, textarea) { background: #0e1e1a }
 [data-theme="dark"] :is(input, textarea)::placeholder { color: #92aaa0 }
 [data-theme="dark"] :is(.field svg, .empty svg) { color: var(--muted) }
 [data-theme="dark"] .divider::before, [data-theme="dark"] .divider::after { background: var(--line) }
@@ -117,7 +112,7 @@
 [data-theme="dark"] dialog { box-shadow: 0 0 0 1px #ffffff14, 0 24px 100px #0007 }
 [data-theme="dark"] dialog::backdrop { background: #02090799 }
 [data-theme="dark"] :is(.calendar > img, .profile-cover, .gallery img) { filter: brightness(.78) saturate(.88) }
-[data-theme="dark"] .appearance label:has(:checked) { background: var(--mist) }
+[data-theme="dark"] .appearance:not(.compact) label:has(:checked) { background: var(--mist) }
 @media (max-height: 780px) {
   dialog:has(.profile-panel) { padding-block: 18px }
   dialog:has(.profile-panel) header { margin-bottom: 12px }

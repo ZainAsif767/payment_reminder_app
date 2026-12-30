@@ -9,41 +9,25 @@ const choices = [
 
 export default function Appearance({ compact = false }: { compact?: boolean }) {
   const choice = useAppearance()
-  if (compact) {
-    const { Icon, label } = choices.find((option) => option.value === choice) ?? choices[0]
-    return (
-      <label className="appearance-select">
-        <Icon aria-hidden="true" /> {label}
-        <select
-          aria-label="Appearance"
-          value={choice}
-          onChange={(event) => appearance.set(choices[event.target.selectedIndex].value)}
-        >
-          {choices.map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-    )
-  }
   return (
-    <fieldset className="appearance">
-      <legend>
-        Appearance <small>On this device</small>
-      </legend>
+    <fieldset className={compact ? 'appearance compact' : 'appearance'} aria-label="Appearance">
+      {!compact && (
+        <legend>
+          Appearance <small>On this device</small>
+        </legend>
+      )}
       <div>
         {choices.map(({ value, label, Icon }) => (
-          <label key={value}>
+          <label key={value} title={compact ? label : undefined}>
             <input
               type="radio"
+              aria-label={label}
               name="appearance"
               value={value}
               checked={choice === value}
               onChange={() => appearance.set(value)}
             />
-            <Icon aria-hidden="true" /> {label}
+            <Icon aria-hidden="true" /> {!compact && label}
           </label>
         ))}
       </div>

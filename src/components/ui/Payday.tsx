@@ -4,7 +4,8 @@ import { db } from '../../firebase/database'
 import { money, minor } from '../../money'
 import { offset } from '../../schedule'
 import { project, settlements, type Plan, type Trial } from '../../forecast'
-import { currencies, labelDate, type Payment } from '../../payments'
+import { Choice, CurrencyField, DateField } from './Picker'
+import { labelDate, type Payment } from '../../payments'
 import Dialog from './Dialog'
 import { PlanSkeleton } from './Loading'
 import './payday.css'
@@ -30,6 +31,7 @@ export default function Payday({
           settled: settlements(items, 'PKR'),
         },
   )
+  const [clearing, setClearing] = useState(false)
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -46,6 +48,7 @@ export default function Payday({
     try {
       let next = null
       if (form) {
+        if (String(form.get('payday')) <= today) return setError('Choose a payday after today.')
         const currency = String(form.get('currency'))
         next = {
           currency,
@@ -118,13 +121,18 @@ export default function Payday({
                   <>
                     {trial && <strong>What if · Simulation</strong>}
                     <h3>{fmt(Math.abs(result.margin))}</h3>
-                    <p>{result.margin < 0 ? 'below your reserve' : 'available above your reserve'}</p>
+                    <p>
+                      {result.margin < 0 ? 'below your reserve' : 'available above your reserve'}
+                    </p>
                     {result.margin < 0 && (
                       <strong>
                         {plan.cash < plan.reserve
                           ? 'Already below reserve today'
                           : result.gap &&
-                            'First shortfall · ' + result.gap.title + ' on ' + labelDate(result.gap.day)}
+                            'First shortfall · ' +
+                              result.gap.title +
+                              ' on ' +
+                              labelDate(result.gap.day)}
                       </strong>
                     )}
                   </>
@@ -167,7 +175,8 @@ export default function Payday({
                         {!uid && items.some((p) => p.id === 'share')
                           ? 'Try moving Sara’s payment seven days later. '
                           : ''}
-                        Original margin {fmt(baseline.margin)}. This preview won’t change your payments.
+                        Original margin {fmt(baseline.margin)}. This preview won’t change your
+                        payments.
                       </p>
                       <label>
                         Spend today ({plan.currency})
@@ -197,32 +206,27 @@ export default function Payday({
                         )
                         .map((p) =>
                           p.person ? (
-                            <label key={p.id}>
-                              {p.person} pays {fmt(p.amount! - p.received!)}
-                              <select
-                                value={trial.expected?.[p.id] ?? ''}
-                                onChange={(e) =>
-                                  setTrial({
-                                    ...trial,
-                                    expected: { ...trial.expected, [p.id]: e.target.value },
-                                  })
-                                }
-                              >
-                                <option value="">After payday or unknown</option>
-                                {[0, 3, 7].map((n) => {
+                            <Choice
+                              key={p.id}
+                              label={p.person + ' pays ' + fmt(p.amount! - p.received!)}
+                              value={trial.expected?.[p.id] ?? ''}
+                              onChange={(value) =>
+                                setTrial({
+                                  ...trial,
+                                  expected: { ...trial.expected, [p.id]: value },
+                                })
+                              }
+                              options={[
+                                { value: '', label: 'After payday or unknown' },
+                                ...[0, 3, 7].flatMap((n) => {
                                   const start = p.dueDate < today ? today : p.dueDate
-                                  if (start > offset('9999-12-31', -n)) return null
-                                  const date = offset(start, n)
-                                  return (
-                                    date < plan.payday && (
-                                      <option key={n} value={date}>
-                                        {labelDate(date)} {n ? ' · +' + n + ' days' : ''}
-                                      </option>
-                                    )
-                                  )
-                                })}
-                              </select>
-                            </label>
+                                  if (start > offset('9999-12-31', -n)) return []
+                                  const value = offset(start, n)
+                                  const label = labelDate(value) + (n ? ' · +' + n + ' days' : '')
+                                  return value < plan.payday ? [{ value, label }] : []
+                                }),
+                              ]}
+                            />
                           ) : p.lead != null ? (
                             <label key={p.id} className="tick">
                               <input
@@ -272,7 +276,9 @@ export default function Payday({
                     </span>
                     <span>
                       {fmt(row.delta)}
-                      <b className={row.balance < plan.reserve ? 'below' : ''}>{fmt(row.balance)}</b>
+                      <b className={row.balance < plan.reserve ? 'below' : ''}>
+                        {fmt(row.balance)}
+                      </b>
                     </span>
                   </div>
                 ))}
@@ -301,17 +307,10 @@ export default function Payday({
             }}
           >
             <small>
-              Use cash available now, after payments and receipts. Confirm it again whenever your balance
-              changes.
+              Use cash available now, after payments and receipts. Confirm it again whenever your
+              balance changes.
             </small>
-            <label>
-              Currency
-              <select name="currency" defaultValue={plan?.currency ?? items[0]?.currency}>
-                {currencies.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-            </label>
+            <CurrencyField initial={plan?.currency ?? items[0]?.currency} />
             {(['cash', 'reserve'] as const).map((k) => (
               <label key={k}>
                 {k === 'cash' ? 'Cash today' : 'Keep in reserve'}
@@ -329,19 +328,12 @@ export default function Payday({
                 </span>
               </label>
             ))}
-            <label>
-              Next payday
-              <span className="field">
-                <input
-                  type="date"
-                  required
-                  name="payday"
-                  min={offset(today, 1)}
-                  max="9999-12-31"
-                  defaultValue={plan?.payday ?? offset(today, 14)}
-                />
-              </span>
-            </label>
+            <DateField
+              label="Next payday"
+              name="payday"
+              min={offset(today, 1)}
+              initial={plan?.payday ?? offset(today, 14)}
+            />
             {error && (
               <p role="alert" className="error">
                 {error}
@@ -353,9 +345,7 @@ export default function Payday({
                   className="secondary"
                   type="button"
                   disabled={busy}
-                  onClick={() => {
-                    if (window.confirm('Clear the plan and saved balance?')) void save()
-                  }}
+                  onClick={() => setClearing(true)}
                 >
                   Clear plan
                 </button>
@@ -365,6 +355,27 @@ export default function Payday({
               </button>
             </footer>
           </form>
+          {clearing && (
+            <Dialog title="Clear this plan?" close={() => setClearing(false)}>
+              <p>
+                This removes your saved balance, reserve and payday. Your payments stay in place.
+              </p>
+              <footer>
+                <button className="secondary" onClick={() => setClearing(false)}>
+                  Keep plan
+                </button>
+                <button
+                  className="danger"
+                  onClick={() => {
+                    setClearing(false)
+                    void save()
+                  }}
+                >
+                  Clear plan
+                </button>
+              </footer>
+            </Dialog>
+          )}
         </Dialog>
       )}
     </div>

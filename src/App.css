@@ -85,7 +85,7 @@
   .auth h1 { font-size: 34px }
   .subtitle { font-size: 15px; margin: 6px 0 22px }
   .auth form { gap: 16px }
-  .field, select, textarea { font-size: 16px }
+  .field, textarea { font-size: 16px }
   .divider { margin-block: 15px }
   .switch { margin-top: 20px }
 }
