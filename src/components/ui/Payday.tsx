@@ -3,6 +3,7 @@ import { ArrowDownRight, Pencil, RotateCcw, TriangleAlert } from 'lucide-react'
 import { doc, onSnapshot, setDoc, deleteDoc } from 'firebase/firestore'
 import { db } from '../../firebase/database'
 import { money, minor } from '../../money'
+import { ledger } from '../../content'
 import { offset } from '../../schedule'
 import { project, settlements, type Plan, type Trial } from '../../forecast'
 import { currencies, labelDate, type Payment } from '../../payments'
@@ -78,13 +79,21 @@ export default function Payday({
   const result = plan && trial ? project(items, plan, today, trial) : baseline
   const fmt = (value: number) => money(value, plan!.currency)
   const margin = result?.margin == null ? '' : fmt(Math.abs(result.margin))
-  const marginLabel = result?.margin != null && result.margin < 0
-    ? 'below your reserve at the lowest point'
-    : 'above your reserve at the lowest point'
+  const marginLabel = result?.margin === 0
+    ? ledger.atReserve
+    : result?.margin != null && result.margin < 0
+      ? 'below your reserve at the lowest point'
+      : 'above your reserve at the lowest point'
+  function scenarioDate(due: string, days: number) {
+    const start = due < today ? today : due
+    if (!plan || start > offset('9999-12-31', -days)) return
+    const date = offset(start, days)
+    return date < plan.payday ? date : undefined
+  }
   const demoShare = !uid && trial && items.find((p) => p.id === 'share')
   const suggestDelay = demoShare && !demoShare.paid && demoShare.currency === plan?.currency &&
     trial?.expected?.share === demoShare.dueDate &&
-    offset(demoShare.dueDate, 7) < plan.payday
+    scenarioDate(demoShare.dueDate, 7)
   const open = () => setEditing(true)
   return (
     <div className="payday">
@@ -190,7 +199,7 @@ export default function Payday({
                     <div className="scenario">
                       <p>
                         {suggestDelay && 'Try moving Sara’s payment seven days later. '}
-                        {baseline.margin < 0 ? 'Original shortfall ' : 'Original margin above reserve '}
+                        {baseline.margin < 0 ? 'Original shortfall ' : 'Original margin '}
                         <span>{fmt(Math.abs(baseline.margin))}</span>. This preview won’t change your payments.
                       </p>
                       <label>
@@ -234,11 +243,9 @@ export default function Payday({
                               >
                                 <option value="">After payday or unknown</option>
                                 {[0, 3, 7].map((n) => {
-                                  const start = p.dueDate < today ? today : p.dueDate
-                                  if (start > offset('9999-12-31', -n)) return null
-                                  const date = offset(start, n)
+                                  const date = scenarioDate(p.dueDate, n)
                                   return (
-                                    date < plan.payday && (
+                                    date && (
                                       <option key={n} value={date}>
                                         {labelDate(date)} {n ? ' · +' + n + ' days' : ''}
                                       </option>

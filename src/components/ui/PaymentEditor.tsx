@@ -14,7 +14,9 @@ export default function PaymentEditor({
   date,
   incoming = false,
   initialScan,
+  defaultCurrency,
 }: {
+  defaultCurrency?: string
   initialScan?: ReturnType<typeof readBill>
   incoming?: boolean
   item?: Payment
@@ -242,7 +244,7 @@ export default function PaymentEditor({
           </label>
           <label>
             Currency
-            <select name="currency" defaultValue={item?.currency ?? scan?.currency}>
+            <select name="currency" defaultValue={item?.currency ?? scan?.currency ?? defaultCurrency}>
               {(item?.linked ? [item.currency] : currencies).map((code) => (
                 <option key={code}>{code}</option>
               ))}

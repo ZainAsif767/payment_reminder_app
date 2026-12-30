@@ -118,6 +118,7 @@ export const deletion = {
 } as const
 
 export const ledger = {
+  atReserve: 'difference from your reserve at the lowest point',
   skip: 'Skip to workspace',
   people: 'Owed to you',
   all: 'All entries',

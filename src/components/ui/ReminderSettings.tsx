@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react'
+import { auth } from '../../content'
 import { configured, disable, enable, hasReminders } from '../../firebase/reminders'
 import Dialog from './Dialog'
 import { Pending } from './Loading'
 
-export default function ReminderSettings({ uid, close }: { uid?: string; close: () => void }) {
+export default function ReminderSettings({
+  uid,
+  close,
+  leaveDemo,
+}: {
+  uid?: string
+  close: () => void
+  leaveDemo: () => void
+}) {
   const [enabled, setEnabled] = useState<boolean>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -39,7 +48,12 @@ export default function ReminderSettings({ uid, close }: { uid?: string; close: 
         stay out of notifications.
       </p>
       {!uid ? (
-        <p>Sign in to use notifications. The demo never sends reminders.</p>
+        <>
+          <p>Sign in to use notifications. The demo never sends reminders.</p>
+          <footer>
+            <button className="primary" onClick={leaveDemo}>{auth.signin.action}</button>
+          </footer>
+        </>
       ) : (
         <>
           {!configured && <p>Notifications haven’t been configured for this site.</p>}

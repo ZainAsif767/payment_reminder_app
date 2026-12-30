@@ -278,26 +278,30 @@ export default function Dashboard({ user }: { user: User | null }) {
         ) : view === 'Plan' ? null : (
           <div className={'workspace ' + (view === 'Calendar' ? 'by-date' : '')}>
             <section id="payment-list" tabIndex={-1} className="ledger" aria-labelledby="ledger-heading">
-              <header>
-                <h2 id="ledger-heading">{listHeading()}</h2>
-                <span className="field">
-                  <Search />
-                  <input
-                    aria-label={searchLabel}
-                    type="search"
-                    placeholder={searchLabel}
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                </span>
-              </header>
-              <div className="filters">
-                {filters.map((key) => (
-                  <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>
-                    {key} <span>{scoped.filter((item) => matches(item, key)).length}</span>
-                  </button>
-                ))}
-              </div>
+              {rows.length > 0 && (
+                <>
+                  <header>
+                    <h2 id="ledger-heading">{listHeading()}</h2>
+                    <span className="field">
+                      <Search />
+                      <input
+                        aria-label={searchLabel}
+                        type="search"
+                        placeholder={searchLabel}
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                      />
+                    </span>
+                  </header>
+                  <div className="filters">
+                    {filters.map((key) => (
+                      <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>
+                        {key} <span>{scoped.filter((item) => matches(item, key)).length}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
               {date && (
                 <button
                   className="date-chip"
@@ -314,8 +318,7 @@ export default function Dashboard({ user }: { user: User | null }) {
               )}
               {!visible.length ? (
                 <div className="empty">
-                  <CircleCheck />
-                  <h2>
+                  <h2 id={rows.length ? undefined : 'ledger-heading'}>
                     {rows.length
                       ? people ? ledger.noMatches : 'No matching payments'
                       : people ? ledger.noPromises : 'No payments yet'}
@@ -470,6 +473,7 @@ export default function Dashboard({ user }: { user: User | null }) {
       {modal?.type === 'editor' && (
         <PaymentEditor
           initialScan={modal.scan}
+          defaultCurrency={!user && !modal.item ? 'PKR' : undefined}
           items={all}
           incoming={people && !modal.item}
           item={modal.item}
@@ -523,7 +527,7 @@ export default function Dashboard({ user }: { user: User | null }) {
         (native && user ? (
           <PhoneReminders items={all} uid={user.uid} close={close} />
         ) : (
-          <ReminderSettings uid={user?.uid} close={close} />
+          <ReminderSettings uid={user?.uid} close={close} leaveDemo={() => setModal({ type: 'logout' })} />
         ))}
       {(deleting || modal?.type === 'logout') && (
         <Dialog title={confirmTitle} close={close} busy={busy}>
