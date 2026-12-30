@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { currencies, type Details, type Payment } from '../../payments'
 import { safeLink, offset, type Repeat, type Cadence } from '../../schedule'
 import { type Share, minor } from '../../money'
-import { useRef } from 'react'
+import { ScanLine } from 'lucide-react'
 import type { readBill } from '../../bill'
 import Dialog from './Dialog'
 
@@ -34,6 +34,14 @@ export default function PaymentEditor({
   const [draft] = useState(() => crypto.randomUUID())
   const [cadence, setCadence] = useState('')
   const [renew, setRenew] = useState(item?.lead != null)
+  const revealTiming = useRef(false)
+  const renewalTiming = useRef<HTMLLabelElement>(null)
+  useLayoutEffect(() => {
+    if (renew && revealTiming.current) {
+      renewalTiming.current?.scrollIntoView({ block: 'nearest' })
+      revealTiming.current = false
+    }
+  }, [renew])
   const [split, setSplit] = useState(false)
   const [scan, setScan] = useState<ReturnType<typeof readBill> | undefined>(initialScan)
   const [reading, setReading] = useState(false)
@@ -123,10 +131,16 @@ export default function PaymentEditor({
               if (f) void load(f)
             }}
           />
-          <button type="button" disabled={reading} onClick={() => picker.current?.click()}>
+          <button
+            type="button"
+            disabled={reading}
+            onClick={() => picker.current?.click()}
+            aria-describedby="scan-hint"
+          >
+            <ScanLine aria-hidden="true" />
             {reading ? 'Reading on device…' : 'Scan a bill image'}
           </button>
-          <small>English · Only reviewed fields are saved.</small>
+          <small id="scan-hint">English · Only reviewed fields are saved.</small>
           {scan && (
             <>
               <small>
@@ -141,7 +155,7 @@ export default function PaymentEditor({
           )}
         </div>
       )}
-      <form key={scan ? JSON.stringify(scan) : 'manual'} onSubmit={submit}>
+      <form className="payment-fields" key={scan ? JSON.stringify(scan) : 'manual'} onSubmit={submit}>
         {incoming && (
           <label>
             Who owes you?
@@ -162,7 +176,7 @@ export default function PaymentEditor({
             />
           </span>
         </label>
-        <label>
+        <label className="due-date">
           Due date
           <span className="field">
             <input
@@ -177,7 +191,7 @@ export default function PaymentEditor({
         </label>
         {!incoming &&
           (!item ? (
-            <div className="money">
+            <div className="repeat-fields">
               <label>
                 Repeat
                 <select disabled={split} value={cadence} onChange={(e) => setCadence(e.target.value)}>
@@ -210,7 +224,7 @@ export default function PaymentEditor({
           ))}
         <div className="money">
           <label>
-            Amount {!incoming && <span>(optional)</span>}
+            Amount {!incoming && !split && <span>(optional)</span>}
             <span className="field">
               <input
                 name="amount"
@@ -281,13 +295,20 @@ export default function PaymentEditor({
         )}
         {!incoming && (
           <label className="tick">
-            <input type="checkbox" checked={renew} onChange={(e) => setRenew(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={renew}
+              onChange={(e) => {
+                revealTiming.current = e.target.checked
+                setRenew(e.target.checked)
+              }}
+            />
             Remind me before renewal
           </label>
         )}
         {renew && (
           <>
-            <label>
+            <label ref={renewalTiming}>
               Days before renewal to decide
               <span className="field">
                 <input

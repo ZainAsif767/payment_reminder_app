@@ -209,33 +209,9 @@
   .filters span { display: none }
   .overview .primary { padding-inline: 6px }
 }
-body:has(dialog[open]) { overflow: hidden }
-dialog { background: var(--surface); border: 0; border-radius: 22px; padding: 28px; width: min(450px, 93%); max-width: none; color: var(--ink); box-shadow: 0 24px 100px #0a211533; animation: reveal .2s }
-dialog::backdrop { background: #102e2470; backdrop-filter: blur(4px) }
-dialog header { margin-bottom: 22px }
-dialog h2 { font-size: 24px }
-dialog form { display: grid; gap: 17px }
-dialog p { margin-bottom: 16px; overflow-wrap: anywhere }
-dialog footer { gap: 10px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap }
-dialog .field, dialog select { min-height: 46px; margin-top: 5px }
-dialog textarea { width: 100%; padding-block: 10px; resize: vertical }
-dialog label span:not(.field) { color: var(--muted); font-weight: 420 }
-.money { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 14px }
 .tick { gap: 10px }
 .tick input { accent-color: var(--green); width: 18px; height: 18px; margin: 0 }
 .notice { position: fixed; inset: auto 0 30px; margin: auto; width: fit-content; background: #123a2c; border-radius: 14px; color: white; padding: 14px 22px; gap: 10px; box-shadow: 0 7px 20px #123a2c22; animation: reveal .2s }
-@media (max-width: 620px) {
-  dialog { padding: 20px }
-  .money { gap: 8px }
-}
-dialog select { width: 100% }
-dialog small { color: var(--muted) }
-dialog details { border-top:1px solid var(--line); margin-top:16px }
-summary { cursor:pointer; padding:14px 0; font-weight:600 }
-dialog { max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overscroll-behavior:contain }
-.scanner { background:var(--mist); border-radius:14px; padding:12px 15px; margin-bottom:15px; display:grid; gap:4px; overflow-wrap:anywhere }
-.scanner button { justify-content:flex-start; color:var(--green); min-height:34px }
-.scanner strong { color:#903710; font-size:14px }
 @media(max-width:700px) {
  .notice { z-index:4; bottom:calc(85px + env(safe-area-inset-bottom)); max-width:90% }
  .dashboard .icon { min-width:40px; min-height:42px }

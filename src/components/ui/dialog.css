@@ -1,0 +1,119 @@
+body:has(dialog[open]) { overflow: hidden }
+.dashboard dialog {
+  --sheet-pad: clamp(16px, 5vw, 28px);
+  --sheet-gap: 16px;
+  --sheet-top: var(--safe-area-inset-top, env(safe-area-inset-top));
+  --sheet-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom));
+  inset: var(--sheet-top) env(safe-area-inset-right) var(--sheet-bottom) env(safe-area-inset-left);
+  width: min(480px, 100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  max-width: none;
+  max-height: calc(100dvh - 24px - var(--sheet-top) - var(--sheet-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--sheet-pad) var(--sheet-pad);
+  color: var(--ink);
+  background: var(--paper) var(--grain);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px #10241c29, 0 24px 70px #10241c44;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop { background: #0a2118a1 }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: place-sheet .24s var(--ease) }
+  @keyframes place-sheet {
+    from { transform: translateY(14px) scale(.99) }
+    to { transform: none }
+  }
+}
+.dashboard dialog > header {
+  gap: 12px;
+  margin-bottom: var(--sheet-gap);
+  padding-block: var(--sheet-gap) 12px;
+  border-bottom: 1px solid var(--control-line);
+}
+.dashboard dialog h2 {
+  margin-right: auto;
+  font-size: clamp(26px, 7vw, 32px);
+  font-weight: 730;
+  letter-spacing: -.05em;
+  line-height: 1.1;
+}
+dialog header :is(.icon, .pending) { width: 44px; height: 44px; margin-right: -10px }
+dialog p { margin-bottom: var(--sheet-gap); text-wrap: pretty }
+dialog p:last-child, dialog form p { margin-bottom: 0 }
+dialog small { color: var(--muted); font-size: 14px }
+dialog form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sheet-gap);
+}
+dialog label { min-width: 0 }
+dialog label span:not(.field) { color: var(--muted); font-weight: 430 }
+dialog :is(.field, select, textarea) {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 5px;
+  padding-inline: 12px;
+  border-radius: 8px;
+}
+dialog .field input { min-height: 44px }
+dialog textarea { padding-block: 9px; resize: vertical }
+dialog select { cursor: pointer }
+dialog select:disabled { cursor: default; opacity: .7 }
+dialog .tick { min-height: 44px; margin-block: calc(-.5 * var(--sheet-gap)); cursor: pointer }
+dialog .tick input { flex-shrink: 0; cursor: pointer }
+dialog details { border-top: 1px solid var(--line) }
+dialog :is(form, details[open]) + details, dialog details + form { margin-top: 18px }
+dialog summary { cursor: pointer; padding: 13px 0; font-weight: 620; color: var(--green) }
+dialog summary::marker { font-size: .8em }
+dialog details:last-child:not([open]) { margin-bottom: -10px }
+dialog footer { gap: 10px; justify-content: flex-end; flex-wrap: wrap }
+dialog footer button { min-height: 44px }
+dialog details footer { margin-top: 12px }
+.dashboard dialog:has(> form > footer) {
+  padding-bottom: 0;
+  /* Clear the 48px action, its padding and rule, and one gap above the bar. */
+  scroll-padding-bottom: calc(53px + 3 * var(--sheet-gap));
+}
+dialog > form > footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: var(--sheet-gap) var(--sheet-pad) calc(var(--sheet-gap) + 4px);
+  margin-inline: calc(-1 * var(--sheet-pad));
+  border-top: 1px solid var(--line);
+  background: var(--paper) var(--grain);
+}
+dialog .scanner {
+  margin-bottom: var(--sheet-gap);
+  background: var(--mist) var(--grain);
+  border-radius: 8px;
+  padding: 0 12px 10px;
+}
+dialog .scanner button { justify-content: start; min-height: 44px; width: 100%; color: var(--green); gap: 8px }
+dialog .scanner button:enabled:hover { text-decoration: underline; text-underline-offset: 3px }
+dialog .scanner small { display: block; font-size: 13px }
+dialog .scanner #scan-hint { margin-top: -5px; pointer-events: none }
+dialog .scanner strong { color: var(--pencil-ink); font-size: 14px }
+
+/* Pair date and repeat, moving the schedule to its own row when a count is needed. */
+dialog .payment-fields, dialog .money, dialog .repeat-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 35%;
+  align-items: end;
+  gap: var(--sheet-gap) clamp(10px, 3vw, 16px);
+}
+.payment-fields > * { grid-column: 1 / -1 }
+.payment-fields:has(.repeat-fields > :only-child) .due-date { grid-column: 1 }
+.payment-fields .repeat-fields:has(> :only-child) { display: contents }
+@media (max-width: 500px), (max-height: 800px) {
+  .dashboard dialog { --sheet-gap: 12px }
+  dialog :is(.field, select) { padding-inline: 9px }
+  dialog footer :is(.primary, .secondary, .danger) { padding-inline: 13px }
+}
+@media (max-width: 350px) {
+  .payment-fields:has(.repeat-fields > :only-child) .due-date { grid-column: 1 / -1 }
+  .payment-fields .repeat-fields:has(> :only-child) label { grid-column: 1 / -1 }
+}
