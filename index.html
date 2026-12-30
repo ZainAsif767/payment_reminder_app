@@ -5,15 +5,67 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/duewise.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#faf8ef" />
+  <meta name="description" content="Manage your payment reminders, track bills and see upcoming due dates in Duewise. Sign in or try the demo." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Duewise" />
+  <meta property="og:title" content="Duewise · Payment reminders" />
+  <meta property="og:description" content="Keep track of bills and upcoming payments. Sign in or try the demo." />
+  <meta property="og:image" content="https://payment-reminder-app.vercel.app/hills.webp" />
+  <meta property="og:image:width" content="1248" />
+  <meta property="og:image:height" content="520" />
+  <meta property="og:image:alt" content="Hot air balloons above rolling hills" />
+  <meta name="twitter:card" content="summary_large_image" />
   <script src="/appearance.js"></script>
   <title>Duewise · Payment reminders</title>
+  <noscript>
+    <style>
+      :root { color-scheme: light dark; font: 17px/1.55 system-ui, sans-serif; color: #172c25; background: #faf8ef }
+      body { max-width: 38rem; margin: auto; padding: 6vh 6vw }
+      #root { display: none }
+      main > img { display: block; width: 100%; height: auto; border-radius: 12px }
+      h1 { display: flex; align-items: center; gap: 8px; letter-spacing: -.05em; margin-bottom: 0 }
+      summary { cursor: pointer; color: #105942; font-weight: 650; padding-block: .8rem }
+      details { border-top: 1px solid #56655c66 }
+      @media (prefers-color-scheme: dark) {
+        :root { color: #edf6ef; background: #142521 }
+        summary { color: #8ce1b8 }
+        h1 img { background: #dff5e6; border-radius: 30% }
+      }
+    </style>
+  </noscript>
 </head>
 
 <body>
   <div id="root">
     <main class="loading" role="status">Opening Duewise…</main>
   </div>
+  <noscript>
+    <main>
+      <img src="/hills.webp" width="1248" height="520" alt="" />
+      <h1><img src="/duewise.svg" width="41" height="41" alt="" />Duewise</h1>
+      <p>Track bills, see upcoming due dates and set payment reminders.</p>
+      <p>Enable JavaScript and reload this page to sign in or try the demo.</p>
+      <details>
+        <summary>Privacy at Duewise</summary>
+        <h2>What you save</h2>
+        <p>Firebase Authentication manages your sign-in. Firestore stores payments, balances you choose to enter, repayment details and any invitations you create.</p>
+        <p>Your Duewise display name and custom photo are private to your account. We resize photos on your device and save only the square thumbnail. If you use your Google photo, it loads from Google. Demo entries stay in memory.</p>
+        <h2>What others see</h2>
+        <p>A private link lets its verified recipient view one title, remaining amount and status. You can revoke it from People. Access expires after six days. Messages are drafts until you choose to share them.</p>
+        <h2>On this device</h2>
+        <p>Bill images are processed locally. On iOS, the Share extension temporarily caches extracted text for review. Only fields you review and save go into your account.</p>
+        <p>Mobile reminders and widgets use generic text. Optional browser push stores a notification token and time zone. Turn reminders off in the bell menu. Your appearance preference stays on this device.</p>
+      </details>
+      <details>
+        <summary>Delete your Duewise account</summary>
+        <p>Close Duewise on other devices and tabs first. Then sign in again shortly before deleting.</p>
+        <p>This permanently removes the signed-in account, its profile, current payments, receipts, cash plan, shared links you created and browser reminder subscription. Deletion can’t undo messages you sent, erase someone else’s records or remove offline copies on another device.</p>
+        <p>Archived records from the earlier app require separate review by the project owner.</p>
+        <p>Sign in, open Profile &amp; settings, choose Privacy &amp; account, then Delete account and data.</p>
+      </details>
+    </main>
+  </noscript>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

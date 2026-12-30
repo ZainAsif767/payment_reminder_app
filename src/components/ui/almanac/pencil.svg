@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 548">
+  <defs>
+    <linearGradient id="rubber">
+      <stop stop-color="#bc5540"/>
+      <stop offset=".13" stop-color="#ee8465"/>
+      <stop offset=".32" stop-color="#ffa388"/>
+      <stop offset=".68" stop-color="#db6651"/>
+      <stop offset="1" stop-color="#92392c"/>
+    </linearGradient>
+    <linearGradient id="brass">
+      <stop stop-color="#553219"/>
+      <stop offset=".06" stop-color="#c68c48"/>
+      <stop offset=".14" stop-color="#fff6c5"/>
+      <stop offset=".21" stop-color="#ebc16d"/>
+      <stop offset=".34" stop-color="#fff9db"/>
+      <stop offset=".43" stop-color="#f9e3ae"/>
+      <stop offset=".52" stop-color="#d39945"/>
+      <stop offset=".68" stop-color="#87501e"/>
+      <stop offset=".79" stop-color="#b27632"/>
+      <stop offset=".89" stop-color="#f6d895"/>
+      <stop offset="1" stop-color="#65300b"/>
+    </linearGradient>
+    <linearGradient id="wood">
+      <stop stop-color="#b8733c"/>
+      <stop offset=".2" stop-color="#ffe4b8"/>
+      <stop offset=".39" stop-color="#ffdea5"/>
+      <stop offset=".72" stop-color="#da995c"/>
+      <stop offset="1" stop-color="#774321"/>
+    </linearGradient>
+    <linearGradient id="paint">
+      <stop stop-color="#cd3610"/>
+      <stop offset=".03" stop-color="#ff8550"/>
+      <stop offset=".21" stop-color="#ff9358"/>
+      <stop offset=".265" stop-color="#ffb587"/>
+      <stop offset=".29" stop-color="#ef5021"/>
+      <stop offset=".74" stop-color="#de4013"/>
+      <stop offset=".77" stop-color="#ae230b"/>
+      <stop offset=".95" stop-color="#92200b"/>
+      <stop offset="1" stop-color="#cb3517"/>
+    </linearGradient>
+    <path id="ridge" d="M1 0Q18 4 35 0" fill="none"/>
+  </defs>
+  <path d="M3 30V7Q3 1 11 1H25Q33 1 33 8V30Z" fill="url(#rubber)"/>
+  <path d="M2 483V501L17 546Q18 548 19 546L34 501V483Z" fill="url(#wood)"/>
+  <path d="M2 501L16 536L8 498ZM19 531L28 492L29 500Z" fill="#aa5823" opacity=".25"/>
+  <path d="M12 503L17 535L15 499Z" fill="#fff1c0" opacity=".6"/>
+  <path d="M2 62V501Q5 492 10 498Q18 489 26 498Q31 493 34 501V62Z" fill="url(#paint)"/>
+  <path d="M13 534Q17 532 23 534L19 546Q18 549 17 546Z" fill="#ab290e"/>
+  <path d="M13 534H16L18 547Z" fill="#f2622a"/>
+  <path d="M2 58H34V69Q18 74 2 69Z" fill="#521204" opacity=".6"/>
+  <path d="M1 22Q18 25 35 22V67Q18 71 1 67Z" fill="url(#brass)"/>
+  <g stroke="#542e13" stroke-width="1.6" opacity=".85">
+    <use href="#ridge" y="23"/><use href="#ridge" y="28"/><use href="#ridge" y="33"/>
+    <use href="#ridge" y="56"/><use href="#ridge" y="61"/><use href="#ridge" y="66"/>
+    <use href="#ridge" y="44" stroke-width="6" stroke-dasharray="1 2" opacity=".5"/>
+  </g>
+  <g stroke="#fff2bd" opacity=".8">
+    <use href="#ridge" y="25"/><use href="#ridge" y="30"/><use href="#ridge" y="35"/>
+    <use href="#ridge" y="58"/><use href="#ridge" y="63"/><use href="#ridge" y="68"/>
+  </g>
+</svg>

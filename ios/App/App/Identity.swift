@@ -9,7 +9,8 @@ final class Identity: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControllerDele
     let jsName = "Identity"
     let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "google", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "apple", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "apple", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "appleAccess", returnType: CAPPluginReturnPromise)
     ]
     private var request: CAPPluginCall?
     private var nonce = ""
@@ -24,7 +25,12 @@ final class Identity: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControllerDele
                 return
             }
             GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: client, serverClientID: web)
-            GIDSignIn.sharedInstance.signIn(withPresenting: presenter) { result, _ in
+            GIDSignIn.sharedInstance.signIn(withPresenting: presenter) { result, error in
+                if let error = error as NSError?, error.domain == kGIDSignInErrorDomain,
+                   error.code == GIDSignInError.canceled.rawValue {
+                    call.reject("Sign-in cancelled")
+                    return
+                }
                 guard let token = result?.user.idToken?.tokenString else {
                     call.reject("No credential")
                     return
@@ -32,6 +38,17 @@ final class Identity: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControllerDele
                 call.resolve(["idToken": token])
                 GIDSignIn.sharedInstance.signOut()
             }
+        }
+    }
+
+    @objc func appleAccess(_ call: CAPPluginCall) {
+        guard let id = call.getString("user"), !id.isEmpty else {
+            call.reject("Missing Apple user")
+            return
+        }
+        ASAuthorizationAppleIDProvider().getCredentialState(forUserID: id) { state, error in
+            // A failed status lookup does not mean the user revoked access.
+            call.resolve(["revoked": error == nil && (state == .revoked || state == .notFound)])
         }
     }
 
@@ -68,7 +85,8 @@ final class Identity: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControllerDele
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
-        request?.reject("Sign in did not complete")
+        request?.reject((error as? ASAuthorizationError)?.code == .canceled
+                        ? "Sign-in cancelled" : "Sign in did not complete")
         request = nil
         nonce = ""
     }

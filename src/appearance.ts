@@ -25,6 +25,7 @@ export function useDarkMode() {
 }
 
 if (Capacitor.isNativePlatform()) {
+  document.documentElement.dataset.platform = Capacitor.getPlatform()
   const sync = () => {
     const style = dark() ? SystemBarsStyle.Dark : SystemBarsStyle.Light
     void SystemBars.setStyle({ style }).catch(() => undefined)

@@ -1,3 +1,4 @@
+import { ledger, links } from '../../content'
 import { useProfile } from '../../profile'
 import ProfileSettings, { Portrait } from './ProfileSettings'
 import { useInvitations } from '../../invitations'
@@ -12,7 +13,6 @@ import {
   Users,
   NotebookTabs,
   Bell,
-  Check,
   CircleCheck,
   LogOut,
   Pencil,
@@ -31,7 +31,7 @@ import { Pending, WorkspaceSkeleton } from './Loading'
 import { Incoming, InviteControl } from './Confirmation'
 import Receipt from './Receipt'
 import { money, remaining } from '../../money'
-import Brand from './Brand'
+import Brand, { Byline } from './Brand'
 import Appearance from './Appearance'
 import Calendar from './Calendar'
 import Dialog from './Dialog'
@@ -123,7 +123,7 @@ export default function Dashboard({ user }: { user: User | null }) {
       ])
       await signOut(backend!.auth)
     }
-    navigate('/signin', { replace: true })
+    navigate(links.signin, { replace: true })
   }
 
   const all = items ?? []
@@ -150,7 +150,14 @@ export default function Dashboard({ user }: { user: User | null }) {
       (a, b) =>
         Number(a.paid) - Number(b.paid) || (a.paid ? -1 : 1) * a.dueDate.localeCompare(b.dueDate),
     )
-  const due = rows.filter((item) => matches(item, 'Due now')).length
+  const due = scoped.filter((item) => matches(item, 'Due now')).length
+  const searchLabel = people ? ledger.searchPromises : ledger.searchPayments
+  function listHeading() {
+    if (filter === 'Due now') return `${due} due now`
+    if (filter !== 'All') return filter
+    if (date || search.trim()) return ledger.results
+    return people ? ledger.promises : ledger.all
+  }
   const changes = prices(rows)
   const decisions = rows
     .filter(
@@ -167,10 +174,31 @@ export default function Dashboard({ user }: { user: User | null }) {
 
   return (
     <div className="dashboard" data-ios-tabs={nativeTabs || undefined}>
+      <a className="skip-workspace" href="#workspace">{ledger.skip}</a>
       <header className="bar">
         <div className="wrap">
-          <Brand />
+          <Brand byline={false} />
           {!user && <span className="demo">Demo</span>}
+          <nav className="views" aria-label="Workspace">
+            {sections.map((key) => (
+              <button
+                key={key}
+                aria-current={view === key ? 'page' : undefined}
+                onClick={() => chooseSection(key)}
+              >
+                {key === 'Plan' ? (
+                  <Wallet />
+                ) : key === 'People' ? (
+                  <Users />
+                ) : key === 'Calendar' ? (
+                  <CalendarDays />
+                ) : (
+                  <NotebookTabs />
+                )}
+                <span className={view === key ? 'pencil-em' : undefined}>{key}</span>
+              </button>
+            ))}
+          </nav>
           <button
             className="icon"
             onClick={() => setModal({ type: 'reminders' })}
@@ -195,7 +223,7 @@ export default function Dashboard({ user }: { user: User | null }) {
           )}
         </div>
       </header>
-      <main className="wrap">
+      <main id="workspace" className="wrap" tabIndex={-1}>
         {user && <Incoming user={user} />}
         {native && (
           <SharedImage
@@ -205,33 +233,21 @@ export default function Dashboard({ user }: { user: User | null }) {
             }}
           />
         )}
-        <nav className="views" aria-label="Workspace">
-          {sections.map((key) => (
-            <button
-              key={key}
-              aria-current={view === key ? 'page' : undefined}
-              onClick={() => chooseSection(key)}
-            >
-              {key === 'Plan' ? (
-                <Wallet />
-              ) : key === 'People' ? (
-                <Users />
-              ) : key === 'Calendar' ? (
-                <CalendarDays />
-              ) : (
-                <NotebookTabs />
-              )}
-              {key}
-            </button>
-          ))}
-        </nav>
         <header className="overview">
           <div>
+            <time dateTime={today}>
+              {new Date(today).toLocaleDateString('en-US', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+                timeZone: 'UTC',
+              })}
+            </time>
             <h1>
               {view === 'Plan'
                 ? 'Payday plan'
                 : people
-                  ? 'Money owed'
+                  ? ledger.people
                   : view === 'Calendar'
                     ? 'Calendar'
                     : 'Payments'}
@@ -248,12 +264,6 @@ export default function Dashboard({ user }: { user: User | null }) {
             <Plus /> {people ? 'Add promise' : 'Add payment'}
           </button>
         </header>
-        {!user && view === 'Today' && (
-          <button className="sample-plan" onClick={() => chooseSection('Plan')}>
-            <strong>What if they pay late?</strong>
-            <span>Try the payday plan →</span>
-          </button>
-        )}
         {items && !failed && (
           <div hidden={view !== 'Plan'}>
             <Payday items={items} uid={user?.uid} today={today} />
@@ -267,35 +277,31 @@ export default function Dashboard({ user }: { user: User | null }) {
           <WorkspaceSkeleton view={view} />
         ) : view === 'Plan' ? null : (
           <div className={'workspace ' + (view === 'Calendar' ? 'by-date' : '')}>
-            <section className="ledger" aria-label="Payment list">
-              <header>
-                <h2>
-                  {due
-                    ? `${due} due now`
-                    : rows.some((p) => !p.paid)
-                      ? 'Up next'
-                      : rows.length
-                        ? 'All caught up'
-                        : 'Your payments'}
-                </h2>
-                <span className="field">
-                  <Search />
-                  <input
-                    aria-label="Search payments"
-                    type="search"
-                    placeholder="Search payments"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                </span>
-              </header>
-              <div className="filters">
-                {filters.map((key) => (
-                  <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>
-                    {key} <span>{scoped.filter((item) => matches(item, key)).length}</span>
-                  </button>
-                ))}
-              </div>
+            <section id="payment-list" tabIndex={-1} className="ledger" aria-labelledby="ledger-heading">
+              {rows.length > 0 && (
+                <>
+                  <header>
+                    <h2 id="ledger-heading">{listHeading()}</h2>
+                    <span className="field">
+                      <Search />
+                      <input
+                        aria-label={searchLabel}
+                        type="search"
+                        placeholder={searchLabel}
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                      />
+                    </span>
+                  </header>
+                  <div className="filters">
+                    {filters.map((key) => (
+                      <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>
+                        {key} <span>{scoped.filter((item) => matches(item, key)).length}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
               {date && (
                 <button
                   className="date-chip"
@@ -312,8 +318,11 @@ export default function Dashboard({ user }: { user: User | null }) {
               )}
               {!visible.length ? (
                 <div className="empty">
-                  <CircleCheck />
-                  <h2>{rows.length ? 'No matching payments' : 'No payments yet'}</h2>
+                  <h2 id={rows.length ? undefined : 'ledger-heading'}>
+                    {rows.length
+                      ? people ? ledger.noMatches : 'No matching payments'
+                      : people ? ledger.noPromises : 'No payments yet'}
+                  </h2>
                   {rows.length ? (
                     <button onClick={() => selectDay('')}>Clear filters</button>
                   ) : (
@@ -355,7 +364,10 @@ export default function Dashboard({ user }: { user: User | null }) {
                               )
                             }
                           >
-                            <Check />
+                            <svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeLinecap="round">
+                              <path pathLength="1" d="M6 14Q10 18 12 22Q18 10 27 4" />
+                              <path pathLength="1" d="M5 14L12 23Q16 14 26 5" />
+                            </svg>
                           </button>
                         )}
                         <button className="summary" onClick={() => edit(item)}>
@@ -364,12 +376,11 @@ export default function Dashboard({ user }: { user: User | null }) {
                             {item.person && item.person + ' · '}
                             {item.title}
                           </strong>
-                          <span>
+                          <span className={linked ? 'split-payment' : undefined}>
+                            {labelDate(item.dueDate)}
                             {linked &&
-                              'Your share ' +
-                                money(item.amount! - linked.amount!, item.currency) +
-                                ' · '}
-                            {labelDate(item.dueDate)} {item.cadence && ' · ' + item.cadence}
+                              ' · Your share ' + money(item.amount! - linked.amount!, item.currency)}
+                            {item.cadence && ' · ' + item.cadence}
                             {item.description && ' · ' + item.description}
                           </span>
                         </button>
@@ -406,8 +417,15 @@ export default function Dashboard({ user }: { user: User | null }) {
                   })}
                 </ul>
               )}
+              {!user && view === 'Today' && (
+                <button className="sample-plan" onClick={() => chooseSection('Plan')}>
+                  <strong>What if they pay late?</strong>
+                  <span>Try the payday plan →</span>
+                </button>
+              )}
             </section>
             <aside className="agenda">
+              <Calendar items={rows} date={date} choose={selectDay} today={today} />
               {changes.length > 0 && (
                 <section className="decisions">
                   <h2>Price check</h2>
@@ -444,19 +462,18 @@ export default function Dashboard({ user }: { user: User | null }) {
                   ))}
                 </section>
               )}
-              <Calendar items={rows} date={date} choose={selectDay} today={today} />
             </aside>
           </div>
         )}
-        {user ? (
-          <Link className="privacy-link" to="/privacy">Privacy</Link>
-        ) : (
-          <div className="auth-footer"><Appearance compact /></div>
-        )}
+        <footer className="auth-footer">
+          <Byline />
+          {user ? <Link className="privacy-link" to={links.privacy}>Privacy</Link> : <Appearance compact />}
+        </footer>
       </main>
       {modal?.type === 'editor' && (
         <PaymentEditor
           initialScan={modal.scan}
+          defaultCurrency={!user && !modal.item ? 'PKR' : undefined}
           items={all}
           incoming={people && !modal.item}
           item={modal.item}
@@ -510,7 +527,7 @@ export default function Dashboard({ user }: { user: User | null }) {
         (native && user ? (
           <PhoneReminders items={all} uid={user.uid} close={close} />
         ) : (
-          <ReminderSettings uid={user?.uid} close={close} />
+          <ReminderSettings uid={user?.uid} close={close} leaveDemo={() => setModal({ type: 'logout' })} />
         ))}
       {(deleting || modal?.type === 'logout') && (
         <Dialog title={confirmTitle} close={close} busy={busy}>

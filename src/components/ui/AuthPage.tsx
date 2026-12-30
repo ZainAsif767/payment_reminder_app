@@ -3,7 +3,6 @@ import { deviceLogin, googleEnabled, appleEnabled } from '../../firebase/nativeI
 import { Capacitor } from '@capacitor/core'
 import { Link } from 'react-router-dom'
 import {
-  ArrowLeft,
   ArrowRight,
   CirclePlay,
   Eye,
@@ -23,80 +22,23 @@ import {
 import { FirebaseError } from 'firebase/app'
 import { backend } from '../../firebase/firebase'
 import google from '../../assets/google.svg'
-import Brand from './Brand'
+import Brand, { Byline } from './Brand'
+import Almanac from './almanac'
+import { auth as copy, links, type AuthMode } from '../../content'
 import Appearance from './Appearance'
 
-const scenes = [
-  ['valley', 'A little reminder.', 'A lot less worry.'],
-  ['coast', 'See what’s due', 'at a glance.'],
-  ['rail', 'Keep every payment', 'on track.'],
-]
-
-function Gallery() {
-  const [index, setIndex] = useState(0)
-  const [image, first, second] = scenes[index]
-  return (
-    <aside className="gallery" aria-label="Duewise illustrations" aria-roledescription="carousel">
-      <picture>
-        <source media="(max-width: 760px)" srcSet="/hills.webp" />
-        <img key={image} src={`/${image}.webp`} alt="" />
-      </picture>
-      <div className="caption">
-        <p aria-live="polite">
-          {first}
-          <br />
-          {second}
-        </p>
-        <div className="gallery-nav">
-          <div className="steps">
-            {scenes.map(([name], i) => (
-              <button
-                type="button"
-                key={name}
-                aria-label={`Show illustration ${i + 1}`}
-                aria-pressed={index === i}
-                onClick={() => setIndex(i)}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            aria-label="Previous illustration"
-            onClick={() => setIndex((index + scenes.length - 1) % scenes.length)}
-          >
-            <ArrowLeft />
-          </button>
-          <button
-            type="button"
-            aria-label="Next illustration"
-            onClick={() => setIndex((index + 1) % scenes.length)}
-          >
-            <ArrowRight />
-          </button>
-        </div>
-      </div>
-    </aside>
-  )
-}
-
-const copy = {
-  signin: ['Welcome back', 'Sign in to manage your payment reminders.', 'Sign in'],
-  signup: ['Create account', 'Keep track of bills and upcoming payments.', 'Create account'],
-  reset: ['Forgot password?', 'Enter your email to request a password reset link.', 'Send reset link'],
-}
-
-export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
+export default function AuthPage({ mode }: { mode: AuthMode }) {
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
   const signup = mode === 'signup'
   const reset = mode === 'reset'
-  const [heading, subline, action] = copy[mode]
+  const { heading, accent, subline, action } = sent ? copy.sent : copy[mode]
 
   async function authenticate(form?: FormData, apple = false) {
     if (!backend) {
-      setError('Account access needs Firebase configuration. Try the demo to explore Duewise.')
+      setError(copy.errors.config)
       return
     }
     const { auth } = backend
@@ -115,31 +57,22 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
         setSent(true)
       } else if (signup) {
         const name = String(form.get('name')).trim()
-        if (!name) return setError('Enter your name.')
+        if (!name) return setError(copy.errors.name)
         const { user } = await createUserWithEmailAndPassword(auth, email, password)
         await updateProfile(user, { displayName: name })
       } else {
         await signInWithEmailAndPassword(auth, email, password)
       }
     } catch (err) {
-      const code = err instanceof FirebaseError ? err.code : ''
+      const code = err instanceof FirebaseError || (err instanceof Error && 'code' in err) ? String(err.code) : ''
+      if (!form && (code === 'GOOGLE_CANCELLED' || (err instanceof Error && err.message === 'Sign-in cancelled'))) return
+      if (!form && code === 'GOOGLE_NO_ACCOUNT') return setError(copy.errors.noAccount)
+      if (!form && code === 'GOOGLE_UNAVAILABLE') return setError(copy.errors.unavailable)
       if (reset && ['auth/user-not-found', 'auth/user-disabled'].includes(code)) setSent(true)
-      else if (code === 'auth/too-many-requests')
-        setError('Too many attempts. Wait a few minutes and try again.')
-      else if (code === 'auth/network-request-failed')
-        setError('Check your internet connection and try again.')
-      else if (!form)
-        setError(
-          Capacitor.isNativePlatform()
-            ? 'Sign-in didn’t finish. Try again.'
-            : 'Google sign-in didn’t finish. Allow pop-ups and try again.',
-        )
-      else if (reset) setError('Couldn’t request a reset link. Check your email address and try again.')
-      else if (signup)
-        setError(
-          'Couldn’t create an account. Try a stronger password or sign in to an existing account.',
-        )
-      else setError('Couldn’t sign in. Check your email and password and try again.')
+      else if (code === 'auth/too-many-requests') setError(copy.errors.attempts)
+      else if (code === 'auth/network-request-failed') setError(copy.errors.network)
+      else if (!form) setError(Capacitor.isNativePlatform() ? copy.errors.native : copy.errors.google)
+      else setError(copy.errors[mode])
     } finally {
       setBusy(false)
     }
@@ -152,130 +85,130 @@ export default function AuthPage({ mode }: { mode: keyof typeof copy }) {
 
   return (
     <main className="auth">
-      <Gallery />
-      <section className="access">
-        <Link to="/demo" className="try">
-          <CirclePlay size={17} /> Try demo
+      <header>
+        <Brand byline={false} />
+        <Link to={links.demo} className="try">
+          <CirclePlay aria-hidden="true" /> {copy.demo}
         </Link>
-        <div className="auth-panel">
-          <Brand />
-          <h1>{sent ? 'Check your email' : heading}</h1>
-          <p className="subtitle">
-            {sent
-              ? 'If an account matches that address, you’ll receive a link to reset your password.'
-              : subline}
-          </p>
-          {!sent && (
-            <>
-              <form onSubmit={submit}>
-                {signup && (
-                  <label>
-                    Full name
-                    <span className="field">
-                      <UserRound />
-                      <input
-                        name="name"
-                        placeholder="Your name"
-                        autoComplete="name"
-                        required
-                        maxLength={80}
-                      />
-                    </span>
-                  </label>
-                )}
+      </header>
+      <section className="auth-panel" data-mode={mode}>
+        <div aria-live="polite">
+          <h1>{heading}<em className="pencil-em">{accent}</em></h1>
+          <p className="subtitle">{subline}</p>
+        </div>
+        {!sent && (
+          <>
+            <form onSubmit={submit}>
+              {signup && (
                 <label>
-                  Email address
+                  {copy.name}
                   <span className="field">
-                    <Mail />
+                    <UserRound />
                     <input
-                      type="email"
-                      name="email"
-                      placeholder="you@example.com"
-                      autoComplete="email"
+                      name="name"
+                      placeholder={copy.namePlaceholder}
+                      autoComplete="name"
                       required
-                      maxLength={254}
+                      maxLength={80}
                     />
                   </span>
                 </label>
-                {!reset && (
-                  <div>
-                    <div className="password-row">
-                      <label htmlFor="password">Password</label>
-                      {!signup && <Link to="/resetpassword">Forgot password?</Link>}
-                    </div>
-                    <div className="field">
-                      <LockKeyhole />
-                      <input
-                        id="password"
-                        name="password"
-                        type={show ? 'text' : 'password'}
-                        autoComplete={signup ? 'new-password' : 'current-password'}
-                        placeholder={signup ? 'At least 8 characters' : 'Enter your password'}
-                        minLength={signup ? 8 : undefined}
-                        required
-                      />
-                      <button
-                        className="icon"
-                        type="button"
-                        aria-label={show ? 'Hide password' : 'Show password'}
-                        onClick={() => setShow(!show)}
-                      >
-                        {show ? <EyeOff /> : <Eye />}
-                      </button>
-                    </div>
-                  </div>
-                )}
-                {error && (
-                  <p className="error" role="alert">
-                    {error}
-                  </p>
-                )}
-                <button className="primary" disabled={busy}>
-                  {busy ? 'Please wait…' : action} <ArrowRight />
-                </button>
-              </form>
-              {!reset && (googleEnabled || appleEnabled) && (
-                <>
-                  <div className="divider">or</div>
-                  {appleEnabled && (
-                    <button
-                      className="primary google"
-                      style={{ background: 'black', color: 'white' }}
-                      disabled={busy}
-                      onClick={() => authenticate(undefined, true)}
-                    >
-                       Sign in with Apple
-                    </button>
-                  )}
-                  {googleEnabled && (
-                    <button className="secondary google" disabled={busy} onClick={() => authenticate()}>
-                      <img src={google} width="21" height="21" alt="" />
-                      Continue with Google
-                    </button>
-                  )}
-                </>
               )}
-            </>
-          )}
-          <p className="switch">
-            {reset ? (
-              <Link to="/signin">Back to sign in</Link>
-            ) : signup ? (
+              <label>
+                {copy.email}
+                <span className="field">
+                  <Mail />
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder={copy.emailPlaceholder}
+                    autoComplete="email"
+                    required
+                    maxLength={254}
+                  />
+                </span>
+              </label>
+              {!reset && (
+                <div>
+                  <div className="password-row">
+                    <label htmlFor="password">{copy.password}</label>
+                    {!signup && <Link to={links.reset}>{copy.forgot}</Link>}
+                  </div>
+                  <div className="field">
+                    <LockKeyhole />
+                    <input
+                      id="password"
+                      name="password"
+                      type={show ? 'text' : 'password'}
+                      autoComplete={signup ? 'new-password' : 'current-password'}
+                      placeholder={signup ? copy.signupPlaceholder : copy.passwordPlaceholder}
+                      minLength={signup ? 8 : undefined}
+                      required
+                    />
+                    <button
+                      className="icon"
+                      type="button"
+                      aria-label={show ? copy.hide : copy.show}
+                      onClick={() => setShow(!show)}
+                    >
+                      {show ? <EyeOff /> : <Eye />}
+                    </button>
+                  </div>
+                </div>
+              )}
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              )}
+              <button className="primary" disabled={busy}>
+                {busy ? copy.wait : action} <ArrowRight aria-hidden="true" />
+              </button>
+            </form>
+            {!reset && (googleEnabled || appleEnabled) && (
               <>
-                Already have an account? <Link to="/signin">Sign in</Link>
-              </>
-            ) : (
-              <>
-                Don’t have an account? <Link to="/signup">Create account</Link>
+                <div className="divider">{copy.or}</div>
+                {appleEnabled && (
+                  <button
+                    className="primary apple"
+                    disabled={busy}
+                    onClick={() => authenticate(undefined, true)}
+                  >
+                    <span aria-hidden="true"></span> {copy.apple}
+                  </button>
+                )}
+                {googleEnabled && (
+                  <button className="secondary google" disabled={busy} onClick={() => authenticate()}>
+                    <img src={google} width="21" height="21" alt="" />
+                    {copy.google}
+                  </button>
+                )}
               </>
             )}
-          </p>
-          <div className="auth-footer">
-            <Link className="privacy-link" to="/privacy">Privacy</Link>
-            <Appearance compact />
-          </div>
-        </div>
+          </>
+        )}
+        <p className="switch">
+          {reset ? (
+            <Link to={links.signin}>{copy.back}</Link>
+          ) : signup ? (
+            <>
+              {copy.hasAccount} <Link to={links.signin}>{copy.signin.action}</Link>
+            </>
+          ) : (
+            <>
+              {copy.noAccount} <Link to={links.signup}>{copy.signup.action}</Link>
+            </>
+          )}
+        </p>
       </section>
+      <footer>
+        <Byline />
+        <Link to={links.privacy}>{copy.privacy}</Link>
+        <Appearance compact />
+      </footer>
+      <div className="auth-art">
+        <Almanac />
+      </div>
     </main>
   )
 }

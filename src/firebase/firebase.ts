@@ -1,5 +1,12 @@
 import { initializeApp } from 'firebase/app'
-import { connectAuthEmulator, getAuth } from 'firebase/auth'
+import { Capacitor } from '@capacitor/core'
+import {
+  browserLocalPersistence,
+  connectAuthEmulator,
+  getAuth,
+  indexedDBLocalPersistence,
+  initializeAuth,
+} from 'firebase/auth'
 
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_APIKEY,
@@ -13,7 +20,11 @@ function connect() {
   if (import.meta.env.MODE === 'demo') return null
   if (!config.apiKey || !config.authDomain || !config.projectId || !config.appId) return null
   const app = initializeApp(config)
-  const auth = getAuth(app)
+  // iOS uses native provider sheets. The browser redirect iframe can stall
+  // startup in WKWebView on capacitor://, even for email sign-in.
+  const auth = Capacitor.getPlatform() === 'ios'
+    ? initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
+    : getAuth(app)
   if (emulated) {
     connectAuthEmulator(auth, 'http://127.0.0.1:9099')
   }
