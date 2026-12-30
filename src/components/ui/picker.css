@@ -1,7 +1,9 @@
 .picker { min-width: 0 }
-.picker-trigger {
+.picker > .picker-trigger {
   width: 100%;
   justify-content: space-between;
+  gap: 6px;
+  padding-block: 8px;
   color: var(--ink);
   font-weight: 500;
   text-align: left;
@@ -9,13 +11,12 @@
 .picker-trigger:disabled, .days button:disabled { cursor: default }
 .picker-trigger:disabled svg { display: none }
 .picker-trigger svg { width: 18px; height: 18px }
-.picker-sheet {
-  width: min(380px, 94vw);
-  padding: 20px;
-  border: 1px solid var(--line);
+.dashboard dialog.picker-sheet {
+  --sheet-pad: clamp(14px, 4vw, 24px);
+  width: min(392px, 100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
 }
-.picker-sheet > header { gap: 12px; margin-bottom: 12px }
-.picker-sheet > header h2 { font-size: 20px }
+.dashboard .picker-sheet > header { gap: 12px; margin-bottom: 10px }
+.dashboard .picker-sheet > header h2 { font-size: 24px }
 .picker-options { display: grid; gap: 4px }
 .picker-options button {
   justify-content: space-between;
@@ -28,34 +29,28 @@
 }
 .picker-options button:hover { background: var(--page) }
 .picker-options [aria-pressed=true] { color: var(--green); background: var(--mist); font-weight: 720 }
-.picker-sheet .calendar { border: 0; box-shadow: none; width: 100%; border-radius: 0 }
-.picker-sheet .calendar-body { padding: 0 }
-.picker-sheet .calendar header { margin: 0 }
-.picker-sheet .calendar h2 { font-size: 17px; letter-spacing: -.02em }
-.picker-sheet .days button { width: min(100%, 42px); height: auto; aspect-ratio: 1 }
+.picker-sheet .calendar { container-type: inline-size }
+.picker-sheet .calendar .calendar-body { padding: 0 }
+.picker-sheet .calendar .calendar-body h2 { font-size: clamp(21px, 8.2cqw, 28px) }
 .picker-sheet .days button:disabled { opacity: .35; background: transparent }
-.picker-sheet .calendar footer { margin: 0; padding-top: 10px; border-color: var(--line) }
-.picker-sheet .calendar footer button { min-height: 42px }
-.picker-sheet .calendar footer span::before { display: none }
+.picker-sheet .calendar .calendar-body footer { padding-top: 10px; flex-wrap: wrap }
 .time-field { justify-content: flex-start; font-variant-numeric: tabular-nums; gap: 5px }
 .time-field input { flex: none; max-width: 3ch; text-align: center }
 .time-field small { margin-left: auto }
 .time-field input:focus { color: var(--green); font-weight: 700 }
 @media (max-width: 620px) {
-  .picker-sheet {
-    margin: auto auto max(10px, env(safe-area-inset-bottom));
-    padding: 16px;
-  }
+  .dashboard dialog.picker-sheet { margin: auto auto 12px }
   .money .picker-trigger { padding-inline: 10px; gap: 6px }
 }
 
 .jump-year { display: flex; align-items: center; gap: 6px; color: var(--muted) }
 .jump-year input {
   width: 72px;
-  min-height: 40px;
+  min-height: 44px;
   color: var(--ink);
   text-align: center;
-  border: 1px solid var(--line);
+  background: var(--surface);
+  border: 1px solid var(--control-line);
   border-radius: 10px;
   font-variant-numeric: tabular-nums;
 }

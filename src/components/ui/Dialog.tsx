@@ -1,6 +1,7 @@
 import { useLayoutEffect, useId, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { Pending } from './Loading'
+import './dialog.css'
 
 export default function Dialog({
   title,

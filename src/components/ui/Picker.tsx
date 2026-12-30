@@ -28,7 +28,7 @@ function Picker({
   const id = useId()
   const dismiss = () => setOpen(false)
   return (
-    <div className="picker">
+    <div className={date ? 'picker date-picker' : 'picker'}>
       <label htmlFor={id}>{label}</label>
       {name && <input type="hidden" name={name} value={value} />}
       <button

@@ -1,20 +1,174 @@
-.payday { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:24px; align-items:start; padding-bottom:64px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
-.payday section { padding:clamp(20px,3vw,36px); border-radius:24px }
-.cash { background:linear-gradient(125deg,#0d4638,#13593ffc 55%,#1e6647df),url('/hills.webp') center bottom/cover; color:white }
-.cash h3 { margin:42px 0 0; font:500 clamp(38px,5vw,64px)/1 var(--serif); letter-spacing:-.045em }
-.cash p { color:#e1f3e7; margin:10px 0 20px; font-size:17px }
-.cash header button { text-decoration:underline; text-underline-offset:4px; min-height:40px; font-size:14px }
-.cash strong { display:block; color:#ffdda7 }
-.figures { display:flex; justify-content:space-between; gap:14px; padding-top:22px; border-top:1px solid #fff4; margin-top:36px; font-size:13px; color:#cfebde }
-.figures b { display:block; color:white; font-size:20px }
-.timeline { background:var(--surface); border:1px solid #e1e7e2 }
-.timeline>div { display:flex; justify-content:space-between; border-bottom:1px solid #e1e7e2; padding:16px 0; gap:16px }
-.timeline span,.timeline p { font-size:14px; color:var(--muted) }
-.timeline span:last-child { text-align:right }
-.timeline b { display:block; font-size:16px; color:var(--ink) }
-.timeline .below { color:#ad491f }
-.timeline p { margin-top:20px }
-@media(max-width:800px){.payday{grid-template-columns:minmax(0,1fr);gap:16px}.cash h3{margin-top:24px}.cash header{gap:8px}}
-.payday .trial { background:#e6f0e7; padding:22px; margin-top:18px; display:grid; gap:14px }
-.trial header button { color:var(--green); text-decoration:underline; text-underline-offset:4px }
-.trial p { font-size:14px }
+.payday {
+  --pad: clamp(18px, 2.2vw, 30px);
+  --edge: 12px;
+  --stock-shadow: 0 1px 2px #261f1410, 0 4px 12px #30251708;
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  gap: clamp(16px, 2vw, 28px);
+  align-items: start;
+  padding-bottom: 44px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.payday > .error { grid-column: 1/-1 }
+.payday :is(.worksheet, .timeline, .setup, .plan-skeleton) {
+  container-type: inline-size;
+  border-radius: var(--edge);
+  box-shadow: var(--stock-shadow);
+}
+.payday section > header { gap: 10px; justify-content: space-between }
+.payday section > header button {
+  min-height: 44px;
+  gap: 7px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.payday section > header button:hover { text-decoration: underline; text-underline-offset: 4px }
+.payday section > header button svg { width: 16px; height: 16px }
+.payday .cash {
+  position: relative;
+  background: #104f3d var(--grain);
+  color: #fffef8;
+  padding: calc(var(--pad) - 10px) var(--pad) var(--pad);
+  border-radius: var(--edge);
+  box-shadow: inset 0 1px #ffffff14, inset 0 0 0 1px #0b35296b;
+}
+.payday .cash:has(+ .trial) { border-radius: var(--edge) var(--edge) 0 0 }
+.payday .cash h2 { font-size: clamp(16px, 4.6cqw, 20px); letter-spacing: -.025em }
+.payday .cash button:focus-visible { outline-color: #fffef8 }
+.payday .cash h3 { margin: 5cqw 0 0; letter-spacing: -.05em; font-size: 30px; line-height: 1.1 }
+.payday .cash .margin {
+  font-size: min(13cqw, 68px);
+  line-height: 1;
+  font-weight: 670;
+  letter-spacing: -.055em;
+}
+.payday .cash .margin[data-long=true] { font-size: 8cqw }
+.payday .cash p { margin-top: 6px; color: #e4f3e9; font-size: clamp(15px, 3.8cqw, 17px) }
+.payday .cash strong {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 15px;
+  font-size: 14px;
+  font-weight: 570;
+  color: #ffe0b9;
+}
+.payday .cash strong svg { width: 16px; height: 16px; align-self: start; margin-top: 2px }
+.payday .cash strong span, .payday .worksheet .trial > p, .payday .margin + p, .payday .scenario strong { text-wrap: balance }
+.payday .figures, .payday .totals {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.payday .figures {
+  border-top: 1px solid #fff4;
+  margin-top: 5cqw;
+  padding-top: 4cqw;
+  color: #d4e8dd;
+}
+.payday :is(.figures, .totals) > :last-child { text-align: right }
+.payday :is(.figures, .totals) b {
+  display: block;
+  font-size: clamp(17px, 4.8cqw, 22px);
+  font-weight: 650;
+  letter-spacing: -.03em;
+}
+.payday .figures b { color: #fffef8 }
+.payday .setup { grid-column: 1/-1; width: min(100%, 800px); padding: clamp(24px, 5vw, 48px) }
+.payday .setup h2 { font-size: clamp(26px, 5cqw, 42px); line-height: 1.15; letter-spacing: -.05em; text-wrap: balance }
+.payday .setup p { margin: 12px 0 24px; max-width: 43ch }
+
+.payday .worksheet .trial {
+  position: relative;
+  padding: 12px var(--pad) 21px;
+  border-radius: 0 0 var(--edge) var(--edge);
+  background: var(--mist) var(--grain);
+  box-shadow: inset 0 -1px 0 var(--line), inset 1px 0 var(--line), inset -1px 0 var(--line);
+}
+.payday .trial::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  inset-inline: 0;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, transparent 0 4px, var(--paper) 4px 9px);
+}
+.payday .trial::after {
+  content: '';
+  position: absolute;
+  inset: -9px -1px auto;
+  height: 18px;
+  background: radial-gradient(circle at left, var(--paper) 8px, transparent 8.8px),
+              radial-gradient(circle at right, var(--paper) 8px, transparent 8.8px);
+}
+.payday .trial > header h2 { font: italic 530 30px/1 var(--serif); letter-spacing: -.045em; padding-top: 5px }
+.payday .trial > header button { color: var(--green) }
+.payday .trial p, .payday .timeline p { color: var(--muted); font-size: 14px; text-wrap: pretty }
+.payday .scenario { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.payday .scenario p span { white-space: nowrap }
+.payday .scenario > :is(p, strong, label:has(input), .picker:only-of-type) { grid-column: 1/-1 }
+.payday .scenario > .picker { display: flex; flex-direction: column; justify-content: space-between }
+.payday .scenario .field { width: 100%; min-height: 46px; margin-top: 5px; padding-inline: 10px }
+.payday .scenario .tick { cursor: pointer; min-height: 44px; margin-block: -5px }
+.payday .scenario strong { border-top: 1px solid var(--control-line); padding-top: 14px }
+@container (width < 465px) {
+  .payday .scenario { grid-template-columns: minmax(0, 1fr) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .payday .scenario { animation: unfold-slip .32s var(--ease); transform-origin: top }
+  @keyframes unfold-slip {
+    from { opacity: .45; transform: perspective(850px) rotateX(-8deg) translateY(-6px) }
+    to { opacity: 1; transform: none }
+  }
+}
+
+.payday .timeline {
+  padding: var(--pad);
+  border: 1px solid var(--line);
+  background: var(--surface) var(--grain);
+}
+.payday .timeline header { margin-bottom: 18px }
+.payday .timeline header span, .payday .columns {
+  color: var(--muted);
+  font: 500 12px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.payday .timeline :is(.columns, .entry) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+  align-items: center;
+  text-align: right;
+  column-gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.payday .timeline .columns { padding-bottom: 9px }
+.payday .entry { padding-block: 15px; font-size: 15px; color: var(--muted) }
+.payday .timeline :is(.columns, .entry) > :first-child { text-align: left }
+.payday .entry b { display: block; color: var(--ink); font-weight: 640; font-size: 16px; letter-spacing: -.015em }
+.payday .entry time { font-size: 13px }
+.payday .entry .below { color: var(--pencil-ink); text-decoration: underline dotted; text-underline-offset: 4px }
+.payday .totals { padding-block: 17px; color: var(--muted); border-bottom: 3px double var(--line) }
+.payday .totals b { color: var(--ink) }
+.payday .timeline p { margin-top: 18px }
+.payday .timeline-skeleton { padding-block: 19px; border-bottom: 1px solid var(--line) }
+@container (width < 435px) {
+  .payday .timeline .columns { display: none }
+  .payday .timeline header { margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--line) }
+  .payday .timeline .entry { grid-template-columns: 1fr minmax(0, auto); padding-block: 12px; font-size: 13px }
+  .payday .entry > :first-child { grid-row: span 2 }
+  .payday .entry b { font-size: 15px }
+  .payday .timeline p { font-size: 13px }
+}
+@media (max-width: 800px) {
+  .payday { grid-template-columns: minmax(0, 1fr); padding-bottom: 20px }
+  .payday .worksheet .cash { padding-top: 12px }
+  .payday .cash h3 { margin-top: 13px }
+  .payday .cash strong { font-size: 13px; margin-top: 10px }
+  .payday .trial > header h2 { font-size: 26px }
+  .payday .worksheet .trial { padding-block: 7px 15px }
+  .payday .trial p { font-size: 13px }
+}

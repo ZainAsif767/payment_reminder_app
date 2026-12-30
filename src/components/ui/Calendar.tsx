@@ -1,6 +1,10 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { dayKey, labelDate, type Payment } from '../../payments'
+import { PencilRing } from './almanac/PencilRing'
+import { paintingForMonth } from './almanac/paintings'
+import './almanac/almanac.css'
+import './calendar.css'
 
 export default function Calendar({
   items,
@@ -15,6 +19,7 @@ export default function Calendar({
   today: string
   minimum?: string
 }) {
+  const now = new Date(today + 'T12:00:00')
   const first = minimum ?? '1900-01-01'
   const shortcut = today < first ? first : today
   const [month, setMonth] = useState(
@@ -23,6 +28,8 @@ export default function Calendar({
   const [jump, setJump] = useState<string | null>(null)
   const year = month.getFullYear()
   const index = month.getMonth()
+  const turn = (year - now.getFullYear()) * 12 + index - now.getMonth()
+  const painting = paintingForMonth(turn)
   const offset = new Date(year, index, 1).getDay()
   const days = new Date(year, index + 1, 0).getDate()
   const marked = new Set(items.filter((item) => !item.paid).map((item) => item.dueDate))
@@ -32,33 +39,28 @@ export default function Calendar({
   }
   return (
     <aside className="calendar" aria-label={minimum ? 'Choose date' : 'Payment calendar'}>
-      {!minimum && <img src="/hills.webp" alt="" />}
+      {!minimum && (
+        <>
+          <div className="alm-binding" aria-hidden="true">
+            {Array.from({ length: 17 }, (_, i) => <i key={i} />)}
+          </div>
+          <img key={turn} src={painting.src} style={{ objectPosition: painting.position }} alt="" draggable="false" />
+        </>
+      )}
       <div className="calendar-body">
         <header>
+          <button type="button" className="icon" disabled={dayKey(month).slice(0, 7) <= first.slice(0, 7)} aria-label="Previous month" onClick={() => move(-1)}>
+            <ChevronLeft />
+          </button>
           <h2 aria-live="polite">
             {month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
           </h2>
-          <button
-            type="button"
-            className="icon"
-            disabled={dayKey(month).slice(0, 7) <= first.slice(0, 7)}
-            aria-label="Previous month"
-            onClick={() => move(-1)}
-          >
-            <ChevronLeft />
-          </button>
-          <button
-            type="button"
-            className="icon"
-            disabled={year === 9999 && index === 11}
-            aria-label="Next month"
-            onClick={() => move(1)}
-          >
+          <button type="button" className="icon" disabled={year === 9999 && index === 11} aria-label="Next month" onClick={() => move(1)}>
             <ChevronRight />
           </button>
         </header>
         <div className="days">
-          {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
+          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
             <span key={day}>{day}</span>
           ))}
           {Array.from({ length: offset }, (_, i) => (
@@ -79,6 +81,7 @@ export default function Calendar({
                 onClick={() => choose(!minimum && key === date ? '' : key)}
               >
                 {i + 1}
+                {today === key && <PencilRing className="calendar-ring" />}
               </button>
             )
           })}
@@ -112,10 +115,16 @@ export default function Calendar({
           ) : (
             <span>Unpaid</span>
           )}
+          {!minimum && date && (
+            <a href="#payment-list">
+              View list <ArrowDown aria-hidden="true" />
+            </a>
+          )}
           <button
             type="button"
+            aria-label={minimum ? undefined : 'Today’s payments'}
             onClick={() => {
-              setMonth(new Date())
+              setMonth(new Date(shortcut + 'T12:00:00'))
               choose(shortcut)
             }}
           >

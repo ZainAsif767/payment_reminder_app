@@ -1,11 +1,11 @@
-.auth-footer {
+.dashboard .auth-footer {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 10px;
   margin: 12px auto;
 }
-.auth-footer .privacy-link { margin: 0 }
+.dashboard .auth-footer .privacy-link { margin: 0 }
 .appearance input {
   position: absolute;
   inset: 0;
@@ -34,7 +34,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 4px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--page);
   border: 1px solid var(--line);
 }
@@ -44,8 +44,8 @@
   justify-content: center;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
-  border-radius: 10px;
+  min-height: 44px;
+  border-radius: 8px;
   color: var(--muted);
   font-size: 13px;
 }
@@ -55,13 +55,13 @@
   box-shadow: 0 1px 5px #142e2124;
 }
 .appearance label:has(:focus-visible) {
-  outline: 3px solid #e87a3e;
+  outline: 2px solid var(--pencil-ink);
   outline-offset: 2px;
 }
 .appearance svg { width: 16px; height: 16px }
 .appearance.compact { margin: 0; flex: none }
-.appearance.compact > div { grid-template-columns: repeat(3, 44px); border-radius: 24px; padding: 3px }
-.appearance.compact label { cursor: pointer; border-radius: 20px; min-height: 40px }
+.appearance.compact > div { grid-template-columns: repeat(3, 44px); padding: 2px; background: var(--surface) }
+.appearance.compact label { cursor: pointer }
 .appearance.compact svg { width: 18px; height: 18px }
 .appearance.compact label:has(:checked) { background: var(--green); color: var(--on-green) }
 .appearance.compact label:not(:has(:checked)):hover { color: var(--green) }
@@ -72,15 +72,19 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --surface: #142521;
-  --page: #0b1815;
-  --ink: #edf6ef;
-  --green: #8ce1b8;
+  --page: #101d19;
+  --desk: #233c32;
+  --ink: #faf8ef;
+  --green: #9ae1bb;
+  --green-hover: #b6f2d6;
   --on-green: #082c21;
-  --line: #384e47;
-  --muted: #adc1b9;
+  --line: #384d43;
+  --control-line: #577266;
+  --placeholder: #a0b4a8;
+  --muted: #b4c6b8;
+  --pencil: #ff845f;
+  --pencil-ink: #ffb59e;
   --mist: #223e34;
-  --banner: #1c3b31;
-  --banner-end: #11281e44;
 }
 [data-theme="dark"] .brand, [data-theme="dark"] .dashboard { color: var(--ink) }
 [data-theme="dark"] .brand img, [data-theme="dark"] .loading::before {
@@ -89,12 +93,8 @@
   padding: 3px;
   background-size: 86%;
 }
-[data-theme="dark"] .primary:hover { background: #b6f2d6 }
-[data-theme="dark"] :is(.secondary:hover, .icon:hover, .payday .trial) { background: var(--mist) }
-[data-theme="dark"] :is(.field, textarea) { background: #0e1e1a }
-[data-theme="dark"] :is(input, textarea)::placeholder { color: #92aaa0 }
-[data-theme="dark"] :is(.field svg, .empty svg) { color: var(--muted) }
-[data-theme="dark"] .divider::before, [data-theme="dark"] .divider::after { background: var(--line) }
+[data-theme="dark"] :is(.field, textarea, select) { background: #0e1e1a }
+[data-theme="dark"] .empty svg { color: var(--muted) }
 [data-theme="dark"] :is(.bar, .exit, .ledger, .calendar, .filters, .ledger li, .calendar footer, .timeline, .timeline > div) {
   border-color: #2c433b;
 }
@@ -111,7 +111,7 @@
 [data-theme="dark"] .notice { background: #275340 }
 [data-theme="dark"] dialog { box-shadow: 0 0 0 1px #ffffff14, 0 24px 100px #0007 }
 [data-theme="dark"] dialog::backdrop { background: #02090799 }
-[data-theme="dark"] :is(.calendar > img, .profile-cover, .gallery img) { filter: brightness(.78) saturate(.88) }
+[data-theme="dark"] :is(.calendar > img, .profile-cover) { filter: brightness(.78) saturate(.88) }
 [data-theme="dark"] .appearance:not(.compact) label:has(:checked) { background: var(--mist) }
 @media (max-height: 780px) {
   dialog:has(.profile-panel) { padding-block: 18px }
@@ -123,7 +123,3 @@
 }
 [data-theme="dark"] .placeholder { background: #304940 }
 [data-theme="dark"] .ledger-skeleton header > i, [data-theme="dark"] .ledger-skeleton li > i:last-child { background: #233b32 }
-[data-theme="dark"] .plan-skeleton i { background: #ffffff36 }
-@media (max-width: 700px) {
-  [data-theme="dark"] .views { background: #142521ee }
-}
