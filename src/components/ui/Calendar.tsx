@@ -1,6 +1,10 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { dayKey, labelDate, type Payment } from '../../payments'
+import { PencilRing } from './almanac/PencilRing'
+import { paintingForMonth } from './almanac/paintings'
+import './almanac/almanac.css'
+import './calendar.css'
 
 export default function Calendar({
   items,
@@ -13,10 +17,13 @@ export default function Calendar({
   choose: (day: string) => void
   today: string
 }) {
-  const [month, setMonth] = useState(() => new Date())
+  const now = new Date(today + 'T12:00:00')
+  const [month, setMonth] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1))
   const year = month.getFullYear()
   const index = month.getMonth()
-  const offset = new Date(year, index, 1).getDay()
+  const turn = (year - now.getFullYear()) * 12 + index - now.getMonth()
+  const painting = paintingForMonth(turn)
+  const offset = month.getDay()
   const days = new Date(year, index + 1, 0).getDate()
   const marked = new Set(items.filter((item) => !item.paid).map((item) => item.dueDate))
   function move(by: number) {
@@ -25,21 +32,24 @@ export default function Calendar({
   }
   return (
     <aside className="calendar" aria-label="Payment calendar">
-      <img src="/hills.webp" alt="" />
+      <div className="alm-binding" aria-hidden="true">
+        {Array.from({ length: 17 }, (_, i) => <i key={i} />)}
+      </div>
+      <img key={turn} src={painting.src} style={{ objectPosition: painting.position }} alt="" draggable="false" />
       <div className="calendar-body">
         <header>
-          <h2 aria-live="polite">
-            {month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-          </h2>
           <button className="icon" aria-label="Previous month" onClick={() => move(-1)}>
             <ChevronLeft />
           </button>
+          <h2 aria-live="polite">
+            {month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+          </h2>
           <button className="icon" aria-label="Next month" onClick={() => move(1)}>
             <ChevronRight />
           </button>
         </header>
         <div className="days">
-          {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
+          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
             <span key={day}>{day}</span>
           ))}
           {Array.from({ length: offset }, (_, i) => (
@@ -57,15 +67,22 @@ export default function Calendar({
                 onClick={() => choose(key === date ? '' : key)}
               >
                 {i + 1}
+                {today === key && <PencilRing className="calendar-ring" />}
               </button>
             )
           })}
         </div>
         <footer>
           <span>Unpaid</span>
+          {date && (
+            <a href="#payment-list">
+              View list <ArrowDown aria-hidden="true" />
+            </a>
+          )}
           <button
+            aria-label="Today’s payments"
             onClick={() => {
-              setMonth(new Date())
+              setMonth(new Date(now.getFullYear(), now.getMonth(), 1))
               choose(today)
             }}
           >

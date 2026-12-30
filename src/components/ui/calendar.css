@@ -1,0 +1,115 @@
+.agenda .calendar {
+  --edge: color-mix(in srgb, var(--control-line) 80%, var(--ink));
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  justify-self: center;
+  width: min(100%, 440px);
+  min-width: 0;
+  margin-block: 11px 6px;
+  overflow: visible;
+  background: var(--surface) var(--grain);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow:
+    0 1px 1px var(--edge), 0 3px var(--surface), 0 4px var(--control-line),
+    0 6px var(--surface), 0 7px var(--control-line),
+    0 10px 8px -6px #291d0d38, 4px 16px 28px -10px #292e1a26;
+}
+.calendar::before { content: ''; display: block; height: 6.6cqw }
+.calendar .alm-binding { pointer-events: none }
+.agenda .calendar > img {
+  width: 100%;
+  aspect-ratio: 2.4;
+  display: block;
+  object-fit: cover;
+  background: var(--desk);
+}
+.calendar .calendar-body { padding: 7px 5% 4px }
+.calendar .calendar-body header { justify-content: space-between; gap: 3px; margin-inline: -5px }
+.calendar .calendar-body .icon { width: 44px; height: 44px; color: var(--ink) }
+.calendar .calendar-body h2 {
+  margin: 0;
+  padding-top: .19em;
+  text-align: center;
+  font: 520 8.2cqw/1 var(--serif);
+  letter-spacing: -.045em;
+}
+.calendar .days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  align-items: center;
+  grid-auto-rows: 44px;
+  /* Let seven 44px targets reach into the margins on narrow sheets. */
+  margin-inline: clamp(-11px, 50% - 154px, 0px);
+  margin-block: 4px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.calendar .days:has(span) {
+  grid-template-rows: 27px;
+  background: repeating-linear-gradient(to bottom,
+    transparent 0 27px, color-mix(in srgb, var(--line) 68%, transparent) 27px 28px,
+    transparent 28px 44px
+  );
+}
+.calendar .days span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 670;
+  text-transform: uppercase;
+  letter-spacing: .055em;
+}
+.calendar .days span:first-child { color: var(--pencil-ink) }
+.calendar .days button {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  font-weight: 530;
+  font-size: 16px;
+  line-height: 1;
+  outline-offset: -1px;
+}
+.calendar .days button[aria-current] { font-weight: 750 }
+.calendar .days button[aria-pressed=true] { background: var(--green); color: var(--on-green) }
+.calendar .days .calendar-ring { position: absolute; width: min(100%, 43px); height: auto; pointer-events: none }
+.calendar .days .marked .calendar-ring { width: min(100%, 38px); transform: translateY(-2px) }
+.calendar-ring path { stroke: var(--pencil) }
+[data-theme="dark"] .calendar [aria-pressed=true] .calendar-ring path { stroke: #bf3917 }
+.calendar .days .marked::after, .calendar footer span::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.calendar .days .marked::after { position: absolute; bottom: 3px }
+.calendar .days .marked[aria-pressed=true]::after { background: var(--on-green) }
+.calendar .calendar-body footer {
+  justify-content: space-between;
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  padding-top: 3px;
+}
+.calendar footer span { display: flex; align-items: center; gap: 8px; color: var(--muted) }
+.calendar footer a { display: none }
+@media (max-width: 960px) {
+  .calendar footer a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding-inline: 8px }
+  .calendar footer a svg { width: 15px; height: 15px }
+  .workspace:not(.by-date) .calendar footer a svg { transform: rotate(180deg) }
+}
+.calendar footer button { min-height: 44px; padding-inline: 12px; margin-right: -8px; color: var(--green); border-radius: 8px }
+.calendar .month-skeleton { padding-bottom: 52px }
+@media (hover: hover) {
+  .calendar .days button[aria-pressed=false]:hover, .calendar footer button:hover { background: var(--mist) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .calendar-ring path { stroke-dasharray: 1; animation: calendar-circle .38s ease-out }
+  .calendar > img { transform-origin: 50% 0; animation: calendar-turn .34s var(--ease) }
+  @keyframes calendar-circle { from { stroke-dashoffset: 1 } }
+  @keyframes calendar-turn {
+    from { transform: perspective(1200px) rotateX(-40deg); opacity: .66 }
+    to { transform: perspective(1200px) rotateX(0) }
+  }
+}

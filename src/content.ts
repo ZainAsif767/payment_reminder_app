@@ -109,6 +109,18 @@ export const deletion = {
   error: 'Deletion did not finish. Some data may already be gone. Sign in again and retry.',
 } as const
 
+export const ledger = {
+  skip: 'Skip to workspace',
+  people: 'Owed to you',
+  all: 'All entries',
+  results: 'Results',
+  searchPayments: 'Search payments',
+  searchPromises: 'Search promises',
+  promises: 'Promises',
+  noPromises: 'No promises yet',
+  noMatches: 'No matching promises',
+} as const
+
 export const opening = 'Opening Duewise…'
 
 export const titles: Record<string, string> = {
